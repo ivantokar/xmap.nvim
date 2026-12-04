@@ -67,6 +67,17 @@ M.defaults = {
 			highlight_keywords = {},
 		},
 	},
+	-- Default visibility per semantic symbol group; sessions can override via :XmapSymbols.
+	symbol_filter = {
+		functions = true,
+		methods = true,
+		classes = true,
+		structs = true,
+		enums = true,
+		variables = true,
+		properties = true,
+		interfaces = true,
+	},
 	highlights = {},
 	render = {
 		relative_prefix = {

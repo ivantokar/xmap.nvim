@@ -28,3 +28,7 @@ end, { desc = "Focus Xmap minimap" })
 vim.api.nvim_create_user_command("XmapDiagnose", function()
   require("xmap").diagnose()
 end, { desc = "Run Xmap diagnostics" })
+
+vim.api.nvim_create_user_command("XmapSymbols", function()
+  require("xmap.symbol_filter").open_ui()
+end, { desc = "Toggle which symbol types the Xmap minimap shows (session only)" })

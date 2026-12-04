@@ -8,6 +8,7 @@ local config = require("xmap.config")
 local highlight = require("xmap.highlight")
 local lang = require("xmap.lang")
 local symbols = require("xmap.symbols")
+local symbol_filter = require("xmap.symbol_filter")
 local treesitter = require("xmap.treesitter")
 local navigation = require("xmap.navigation")
 
@@ -269,6 +270,9 @@ function M.render_line(line, line_nr, current_line, all_lines, ctx)
 			return nil
 		end
 		if not (ctx.enabled_symbol_keywords and ctx.enabled_symbol_keywords[symbol.keyword]) then
+			return nil
+		end
+		if not symbol_filter.is_keyword_visible(symbol.keyword) then
 			return nil
 		end
 
