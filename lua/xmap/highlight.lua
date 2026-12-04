@@ -219,7 +219,19 @@ function M.setup()
 	end
 end
 function M.apply(bufnr, ns_id, hl_group, line, col_start, col_end)
-	pcall(vim.api.nvim_buf_add_highlight, bufnr, ns_id, hl_group, line, col_start, col_end)
+	-- PURPOSE:
+	-- - Highlight one line range with an extmark (`nvim_buf_add_highlight` is deprecated since 0.11).
+	-- CONSTRAINTS:
+	-- - `col_end == -1` means "to end of line", matching the old API.
+	local opts = { hl_group = hl_group, strict = false }
+	if col_end == nil or col_end < 0 then
+		opts.end_row = line + 1
+		opts.end_col = 0
+	else
+		opts.end_row = line
+		opts.end_col = col_end
+	end
+	pcall(vim.api.nvim_buf_set_extmark, bufnr, ns_id, line, col_start or 0, opts)
 end
 function M.clear(bufnr, ns_id, line_start, line_end)
 	line_start = line_start or 0

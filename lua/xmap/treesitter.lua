@@ -87,15 +87,16 @@ local function get_compiled_query(filetype)
   return nil, last_error
 end
 function M.setup()
-  local ok, _ = pcall(require, "nvim-treesitter")
-  M.available = ok
+  -- PURPOSE:
+  -- - Reset query caches and record whether Tree-sitter can be used at all.
+  -- CONSTRAINTS:
+  -- - Neovim >= 0.9 ships a Tree-sitter runtime; `nvim-treesitter` is only a parser installer
+  --   (and its `main` branch has no `require("nvim-treesitter")` contract to rely on).
+  --   So availability means "built-in API present"; per-buffer parser presence is checked in `get_parser`.
+  M.available = vim.treesitter ~= nil and vim.treesitter.query ~= nil and vim.treesitter.get_parser ~= nil
 
   M._compiled_queries = {}
   M._query_error_shown = {}
-
-  if not M.available then
-    vim.notify("xmap.nvim: nvim-treesitter not found. Tree-sitter features disabled.", vim.log.levels.WARN)
-  end
 
   return M.available
 end
@@ -104,7 +105,8 @@ function M.get_parser(bufnr)
     return nil
   end
 
-  local ok, parser = pcall(vim.treesitter.get_parser, bufnr)
+  -- `error = false` (0.10+) makes a missing parser return nil instead of raising; pcall covers 0.9.
+  local ok, parser = pcall(vim.treesitter.get_parser, bufnr, nil, { error = false })
   if not ok or not parser then
     return nil
   end
@@ -213,8 +215,7 @@ function M.has_parser(filetype)
   end
 
   local ts_lang = resolve_treesitter_language(filetype)
-  local ok = pcall(vim.treesitter.get_string_parser, "", ts_lang)
-  return ok
+  return (pcall(vim.treesitter.get_string_parser, "", ts_lang))
 end
 
 return M

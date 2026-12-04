@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Add Rust support (`fn`, methods in `impl`/`trait`, `struct`, `enum`, `union`, `trait`, `impl`, `mod`, `type`, `const`, `static`, `macro_rules!`).
+- Fix Lua Tree-sitter query on current grammars (no `local_function` node) so structural nodes load again.
+- Use Neovim's built-in Tree-sitter; `nvim-treesitter` is no longer required and the startup warning is gone.
+- Replace APIs deprecated in Neovim 0.10/0.11 (`nvim_buf_get/set_option`, `nvim_win_set_option`, `nvim_buf_add_highlight`, `vim.loop`).
+- Make `setup()` idempotent: autocmds now live in cleared augroups.
+- Document the language provider contract and add `docs/ARCHITECTURE.md`.
+
 ## 0.8.3 - 2026-07-30
 
 - Optimize the Xmap logo asset, reducing repository and installation size while preserving its displayed dimensions.

@@ -12,14 +12,14 @@ local M = {}
 -- PURPOSE:
 -- - Ordered semantic groups shown in the UI, with the provider keywords each one covers.
 M.groups = {
-	{ id = "functions", label = "Functions", keywords = { "function", "func", "init", "deinit", "subscript" } },
+	{ id = "functions", label = "Functions", keywords = { "function", "func", "fn", "init", "deinit", "subscript" } },
 	{ id = "methods", label = "Methods", keywords = { "method" } },
-	{ id = "classes", label = "Classes", keywords = { "class", "actor", "extension" } },
+	{ id = "classes", label = "Classes", keywords = { "class", "actor", "extension", "impl" } },
 	{ id = "structs", label = "Structs", keywords = { "struct", "union" } },
 	{ id = "enums", label = "Enums", keywords = { "enum" } },
-	{ id = "variables", label = "Variables", keywords = { "var", "let", "const", "local" } },
+	{ id = "variables", label = "Variables", keywords = { "var", "let", "const", "static", "local" } },
 	{ id = "properties", label = "Properties", keywords = { "property", "field" } },
-	{ id = "interfaces", label = "Interfaces / Protocols", keywords = { "interface", "protocol", "type", "typealias" } },
+	{ id = "interfaces", label = "Interfaces / Protocols", keywords = { "interface", "protocol", "trait", "type", "typealias" } },
 }
 
 local keyword_to_group = {}
@@ -134,9 +134,9 @@ local function render_ui()
 	end
 	table.insert(lines, "")
 	table.insert(lines, "<Space>/<CR> toggle  a all  n none  r reset  q close")
-	vim.api.nvim_buf_set_option(ui.bufnr, "modifiable", true)
+	vim.bo[ui.bufnr].modifiable = true
 	vim.api.nvim_buf_set_lines(ui.bufnr, 0, -1, false, lines)
-	vim.api.nvim_buf_set_option(ui.bufnr, "modifiable", false)
+	vim.bo[ui.bufnr].modifiable = false
 end
 
 local function close_ui()
@@ -154,10 +154,10 @@ function M.open_ui()
 	end
 
 	local bufnr = vim.api.nvim_create_buf(false, true)
-	vim.api.nvim_buf_set_option(bufnr, "buftype", "nofile")
-	vim.api.nvim_buf_set_option(bufnr, "bufhidden", "wipe")
-	vim.api.nvim_buf_set_option(bufnr, "swapfile", false)
-	vim.api.nvim_buf_set_option(bufnr, "filetype", "xmap-symbols")
+	vim.bo[bufnr].buftype = "nofile"
+	vim.bo[bufnr].bufhidden = "wipe"
+	vim.bo[bufnr].swapfile = false
+	vim.bo[bufnr].filetype = "xmap-symbols"
 	ui.bufnr = bufnr
 	render_ui()
 
@@ -174,7 +174,7 @@ function M.open_ui()
 		title = " xmap ",
 		title_pos = "center",
 	})
-	vim.api.nvim_win_set_option(ui.winid, "cursorline", true)
+	vim.wo[ui.winid].cursorline = true
 	vim.api.nvim_win_set_cursor(ui.winid, { FIRST_ITEM_LINE, 0 })
 
 	local function map(keys, fn)

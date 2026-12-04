@@ -16,6 +16,7 @@ local cases = {
 	{ path = "test.swift", filetype = "swift" },
 	{ path = "test.ts", filetype = "typescript" },
 	{ path = "test.tsx", filetype = "typescriptreact" },
+	{ path = "test.rs", filetype = "rust" },
 	{ path = "test.c", filetype = "c" },
 	{ path = "test.cpp", filetype = "cpp" },
 	{ path = "test.c", filetype = "h" },

@@ -18,6 +18,13 @@ end
 local QUERY_VARIANTS = {
   -- CONSTRAINTS:
   -- - Order queries from richest to most compatible.
+  -- - Current tree-sitter-lua (Neovim 0.10+) has no `local_function` node: `local function`
+  --   is a `function_declaration`. Older grammars still need the variants that list it.
+  [[
+    (function_declaration) @function
+    (field) @variable
+    (variable_declaration) @variable
+  ]],
   [[
     (function_declaration) @function
     (local_function) @function

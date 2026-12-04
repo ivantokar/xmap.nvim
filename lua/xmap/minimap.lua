@@ -1,10 +1,23 @@
 -- PURPOSE:
 -- - Own minimap buffer/window lifecycle, rendering, and follow-target state.
+-- DATA FLOW (one render):
+--   source buffer lines -> provider.parse_symbol / render_comment (xmap.lang.*)
+--     -> keyword allowlist (xmap.symbols, per-language config)
+--     -> session filter (xmap.symbol_filter)
+--     -> `render_line` entries -> minimap buffer lines + `line_mapping` (minimap row -> source row)
+--     -> highlights (xmap.highlight) driven by Tree-sitter nodes when a parser is available.
+-- STATE:
+-- - `M.state` is the single source of truth: minimap bufnr/winid, the followed main bufnr/winid,
+--   and per-render caches (`line_mapping`, `entry_kinds`, ...). `M.close()` resets all of it.
+-- - Exactly one minimap exists; it follows the active supported window and is re-docked beside it.
 -- CONSTRAINTS:
 -- - Keep parsing/provider logic outside this module.
 -- - Treat the minimap as a derived view backed by `line_mapping`.
 
 local config = require("xmap.config")
+
+-- `vim.uv` replaced `vim.loop` in Neovim 0.10; keep 0.9 working.
+local uv = vim.uv or vim.loop
 local highlight = require("xmap.highlight")
 local lang = require("xmap.lang")
 local symbols = require("xmap.symbols")
@@ -166,13 +179,13 @@ function M.create_buffer()
 	end
 
 	local buf = vim.api.nvim_create_buf(false, true)
-	vim.api.nvim_buf_set_option(buf, "buftype", "nofile")
-	vim.api.nvim_buf_set_option(buf, "swapfile", false)
-	vim.api.nvim_buf_set_option(buf, "bufhidden", "wipe")
-	vim.api.nvim_buf_set_option(buf, "buflisted", false)
-	vim.api.nvim_buf_set_option(buf, "filetype", "xmap")
+	vim.bo[buf].buftype = "nofile"
+	vim.bo[buf].swapfile = false
+	vim.bo[buf].bufhidden = "wipe"
+	vim.bo[buf].buflisted = false
+	vim.bo[buf].filetype = "xmap"
 	vim.api.nvim_buf_set_name(buf, buf_name)
-	vim.api.nvim_buf_set_option(buf, "modifiable", true)
+	vim.bo[buf].modifiable = true
 
 	return buf
 end
@@ -194,19 +207,16 @@ function M.create_window(bufnr, main_winid)
 	local win = vim.api.nvim_get_current_win()
 	vim.api.nvim_win_set_buf(win, bufnr)
 	vim.api.nvim_win_set_width(win, opts.width)
-	vim.api.nvim_win_set_option(win, "number", false)
-	vim.api.nvim_win_set_option(win, "relativenumber", false)
-	vim.api.nvim_win_set_option(win, "cursorline", false)
-	vim.api.nvim_win_set_option(win, "wrap", false)
-	vim.api.nvim_win_set_option(win, "signcolumn", "no")
-	vim.api.nvim_win_set_option(win, "foldcolumn", "0")
-	vim.api.nvim_win_set_option(win, "winfixwidth", true)
-	vim.api.nvim_win_set_option(win, "fillchars", "eob: ")
-	vim.api.nvim_win_set_option(
-		win,
-		"winhighlight",
+	vim.wo[win].number = false
+	vim.wo[win].relativenumber = false
+	vim.wo[win].cursorline = false
+	vim.wo[win].wrap = false
+	vim.wo[win].signcolumn = "no"
+	vim.wo[win].foldcolumn = "0"
+	vim.wo[win].winfixwidth = true
+	vim.wo[win].fillchars = "eob: "
+	vim.wo[win].winhighlight =
 		"Normal:XmapBackground,NormalNC:XmapBackground,EndOfBuffer:XmapBackground,SignColumn:XmapBackground,FoldColumn:XmapBackground"
-	)
 	vim.api.nvim_set_current_win(current_win)
 
 	return win
@@ -323,7 +333,7 @@ function M.render_buffer(main_bufnr, main_winid, current_line_override)
 	local entry_symbols = {}
 	local line_mapping = {}
 	local structural_nodes = {}
-	local filetype = vim.api.nvim_buf_get_option(main_bufnr, "filetype")
+	local filetype = vim.bo[main_bufnr].filetype
 	local provider = lang.get(filetype)
 	if not provider then
 		return {}, {}, {}, {}, {}, {}, {}
@@ -384,7 +394,7 @@ function M.apply_relative_number_highlighting(minimap_bufnr, main_bufnr, main_wi
 		current = #indicator_fields.current,
 	}
 
-	local filetype = vim.api.nvim_buf_get_option(main_bufnr, "filetype")
+	local filetype = vim.bo[main_bufnr].filetype
 	local provider = lang.get(filetype)
 	local highlight_keywords = {}
 	if provider then
@@ -607,7 +617,7 @@ function M.apply_syntax_highlighting(minimap_bufnr, main_bufnr, structural_nodes
 	end
 
 	local opts = config.get()
-	local filetype = vim.api.nvim_buf_get_option(main_bufnr, "filetype")
+	local filetype = vim.bo[main_bufnr].filetype
 
 	if not opts.treesitter.highlight_scopes or not config.is_treesitter_enabled(filetype) then
 		return
@@ -708,9 +718,9 @@ function M.update_relative_only()
 	end
 
 	if changed then
-		vim.api.nvim_buf_set_option(M.state.bufnr, "modifiable", true)
+		vim.bo[M.state.bufnr].modifiable = true
 		vim.api.nvim_buf_set_lines(M.state.bufnr, 0, -1, false, updated)
-		vim.api.nvim_buf_set_option(M.state.bufnr, "modifiable", false)
+		vim.bo[M.state.bufnr].modifiable = false
 	end
 	highlight.clear(M.state.bufnr, M.ns_viewport)
 	highlight.clear(M.state.bufnr, M.ns_cursor)
@@ -726,12 +736,12 @@ function M.update_relative_only()
 		M.highlight_cursor_line(M.state.bufnr, minimap_line)
 	end
 
-	M.state.last_relative_update = vim.loop.now()
+	M.state.last_relative_update = uv.now()
 end
 
 function M.throttled_relative_update()
 	local opts = config.get()
-	local now = vim.loop.now()
+	local now = uv.now()
 
 	if now - (M.state.last_relative_update or 0) < (opts.render.throttle_ms or 0) then
 		if M.state.relative_timer then
@@ -771,9 +781,9 @@ function M.update()
 	if prefix_settings then
 		M.state.relative_prefix_settings = prefix_settings
 	end
-	vim.api.nvim_buf_set_option(M.state.bufnr, "modifiable", true)
+	vim.bo[M.state.bufnr].modifiable = true
 	vim.api.nvim_buf_set_lines(M.state.bufnr, 0, -1, false, rendered_lines)
-	vim.api.nvim_buf_set_option(M.state.bufnr, "modifiable", false)
+	vim.bo[M.state.bufnr].modifiable = false
 	highlight.clear(M.state.bufnr, M.ns_viewport)
 	highlight.clear(M.state.bufnr, M.ns_cursor)
 	M.apply_syntax_highlighting(M.state.bufnr, M.state.main_bufnr, structural_nodes, current_line, prefix_settings)
@@ -788,11 +798,11 @@ function M.update()
 		M.highlight_cursor_line(M.state.bufnr, minimap_line)
 	end
 
-	M.state.last_update = vim.loop.now()
+	M.state.last_update = uv.now()
 end
 function M.throttled_update()
 	local opts = config.get()
-	local now = vim.loop.now()
+	local now = uv.now()
 	if now - M.state.last_update < opts.render.throttle_ms then
 		if M.state.update_timer then
 			M.state.update_timer:stop()
@@ -876,11 +886,11 @@ function M._follow_current_target()
 		if M.state.bufnr and bufnr == M.state.bufnr then
 			return false
 		end
-		local buftype = vim.api.nvim_buf_get_option(bufnr, "buftype")
+		local buftype = vim.bo[bufnr].buftype
 		if buftype ~= "" then
 			return false
 		end
-		local filetype = vim.api.nvim_buf_get_option(bufnr, "filetype")
+		local filetype = vim.bo[bufnr].filetype
 		return config.is_filetype_supported(filetype)
 	end
 
@@ -971,7 +981,7 @@ function M.open()
 	end
 	local main_bufnr = vim.api.nvim_get_current_buf()
 	local main_winid = vim.api.nvim_get_current_win()
-	local filetype = vim.api.nvim_buf_get_option(main_bufnr, "filetype")
+	local filetype = vim.bo[main_bufnr].filetype
 	if not config.is_filetype_supported(filetype) then
 		vim.notify("Minimap not supported for filetype: " .. filetype, vim.log.levels.INFO)
 		return
@@ -1027,8 +1037,8 @@ function M.close()
 			if not replacement_bufnr then
 				for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
 					if bufnr ~= minimap_bufnr and vim.api.nvim_buf_is_valid(bufnr) then
-						local buftype = vim.api.nvim_buf_get_option(bufnr, "buftype")
-						local listed = vim.api.nvim_buf_get_option(bufnr, "buflisted")
+						local buftype = vim.bo[bufnr].buftype
+						local listed = vim.bo[bufnr].buflisted
 						if buftype == "" and listed then
 							replacement_bufnr = bufnr
 							break
