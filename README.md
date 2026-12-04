@@ -22,13 +22,13 @@ An **Xcode-style minimap** for Neovim with full **keyboard navigation** and **Tr
 - **Colorscheme Aware**: Uses highlight groups - no hard-coded colors
 - **Performance Optimized**: Throttled updates and efficient rendering
 - **Fully Configurable**: Customize every aspect to fit your workflow
-- **Swift + TypeScript + Lua + Markdown + C/C++**: Bundled providers with a pluggable language architecture
+- **Swift + TypeScript + Lua + Rust + Markdown + C/C++**: Bundled providers with a pluggable language architecture
 - **Compact Display**: Smaller font with icons for better space utilization
 
 ## Requirements
 
-- Neovim 0.9.0 or higher
-- [nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter) (optional, for structural highlighting)
+- Neovim 0.9.0 or higher (tested on 0.12)
+- Tree-sitter parsers (optional, for structural highlighting; Neovim's built-in Tree-sitter is used, [nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter) is only a convenient parser installer)
 
 ## Installation
 
@@ -90,7 +90,7 @@ Here's the full default configuration:
 require("xmap").setup({
   -- Window settings
   width = 40,              -- Width of minimap window
-  side = "right",          -- "right" or "left" (pinned to tabpage edge)
+  side = "right",          -- "right" or "left" of the active split
   auto_open = false,       -- Auto-open for supported filetypes
 
   -- Supported filetypes
@@ -194,6 +194,7 @@ require("xmap").setup({
 - `:XmapClose` - Close the minimap
 - `:XmapRefresh` - Force refresh the minimap
 - `:XmapFocus` - Focus the minimap window
+- `:XmapSymbols` - Open a checklist to show/hide symbol types for the current session (`<Space>`/`<CR>` toggle, `a` all, `n` none, `r` reset, `q`/`<Esc>` close). Session-only; your config is not modified. Lua API: `require("xmap").symbols.toggle("methods")`, `.enable(id)`, `.disable(id)`, `.reset()`. Groups: `functions`, `methods`, `classes`, `structs`, `enums`, `variables`, `properties`, `interfaces`. Configure startup defaults with the `symbol_filter` option.
 
 ### Default Keymaps
 
@@ -259,7 +260,7 @@ xmap.nvim uses Tree-sitter to provide structural awareness and highlighting. Thi
 
 ### Supported Languages
 
-Bundled: **Swift**, **TypeScript**, **TypeScriptReact**, **Lua**, **Markdown**, **C/C++** (including header aliases `h`/`hpp`).
+Bundled: **Swift**, **TypeScript**, **TypeScriptReact**, **Lua**, **Rust**, **Markdown**, **C/C++** (including header aliases `h`/`hpp`).
 
 To add another language later, add a provider module at `lua/xmap/lang/<filetype>.lua` and include the filetype in `filetypes` (and `treesitter.languages` if you want Tree-sitter highlighting).
 

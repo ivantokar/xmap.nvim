@@ -1,6 +1,5 @@
 
--- PURPOSE:
--- - Verify that bundled providers open and close the minimap cleanly.
+-- Verify that bundled providers open and close the minimap cleanly.
 
 local function assert_true(value, message)
   if not value then
@@ -16,6 +15,7 @@ local cases = {
 	{ path = "test.swift", filetype = "swift" },
 	{ path = "test.ts", filetype = "typescript" },
 	{ path = "test.tsx", filetype = "typescriptreact" },
+	{ path = "test.rs", filetype = "rust" },
 	{ path = "test.c", filetype = "c" },
 	{ path = "test.cpp", filetype = "cpp" },
 	{ path = "test.c", filetype = "h" },

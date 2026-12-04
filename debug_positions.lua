@@ -1,6 +1,5 @@
 
--- PURPOSE:
--- - Inspect rendered minimap text and extmarks when highlight spans look wrong.
+-- Inspect rendered minimap text and extmarks when highlight spans look wrong.
 
 print("=== Debugging Minimap Line Positions ===\n")
 

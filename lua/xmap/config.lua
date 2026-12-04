@@ -1,14 +1,14 @@
-
--- PURPOSE:
--- - Own default options and config-derived capability checks.
--- CONSTRAINTS:
--- - Filetype support requires both config opt-in and a loaded provider.
+-- Default options, the merged user options (`M.options`), and the checks that depend on them.
+--
+-- A filetype is supported only when it is listed in `filetypes`, is not in `exclude_filetypes`,
+-- and has a language provider in `xmap.lang`. `M.get()` is safe to call before `setup()` and
+-- falls back to a copy of the defaults. `symbol_filter` here is only the startup default; per-
+-- session changes live in `xmap.symbol_filter`.
 
 local M = {}
 
--- PURPOSE:
--- - Keep bundled provider filetypes in one place.
-local DEFAULT_FILETYPES = { "swift", "typescript", "typescriptreact", "lua", "markdown", "c", "cpp", "h", "hpp" }
+-- Keep bundled provider filetypes in one place.
+local DEFAULT_FILETYPES = { "swift", "typescript", "typescriptreact", "lua", "markdown", "c", "cpp", "h", "hpp", "rust" }
 
 local function get_default_filetypes()
 	return vim.deepcopy(DEFAULT_FILETYPES)
@@ -66,6 +66,22 @@ M.defaults = {
 			exclude = {},
 			highlight_keywords = {},
 		},
+		rust = {
+			keywords = {},
+			exclude = {},
+			highlight_keywords = {},
+		},
+	},
+	-- Default visibility per semantic symbol group; sessions can override via :XmapSymbols.
+	symbol_filter = {
+		functions = true,
+		methods = true,
+		classes = true,
+		structs = true,
+		enums = true,
+		variables = true,
+		properties = true,
+		interfaces = true,
 	},
 	highlights = {},
 	render = {
@@ -100,6 +116,7 @@ function M.get()
 	return M.options
 end
 
+-- True when `filetype` is opted in, not excluded, and has a provider.
 function M.is_filetype_supported(filetype)
 	local opts = M.get()
 	if vim.tbl_contains(opts.exclude_filetypes or {}, filetype) then

@@ -1,3 +1,3 @@
--- PURPOSE:
--- - Alias `.hpp` to the C++ provider.
+-- Alias for `.hpp` files; they use the C++ provider.
+
 return require("xmap.lang.cpp")

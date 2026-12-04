@@ -1,6 +1,5 @@
 
--- PURPOSE:
--- - Guard the follow-current-buffer workflow against regressions.
+-- Guard the follow-current-buffer workflow against regressions.
 
 local function assert_eq(actual, expected, message)
   if actual ~= expected then

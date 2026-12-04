@@ -1,5 +1,5 @@
--- PURPOSE:
--- - Register user commands once per Neovim session.
+-- Registers the `:Xmap*` user commands once per Neovim session. The commands only `require` the
+-- plugin when they run, so startup stays cheap. Keep setup logic out of this file.
 
 if vim.g.loaded_xmap then
   return
@@ -28,3 +28,7 @@ end, { desc = "Focus Xmap minimap" })
 vim.api.nvim_create_user_command("XmapDiagnose", function()
   require("xmap").diagnose()
 end, { desc = "Run Xmap diagnostics" })
+
+vim.api.nvim_create_user_command("XmapSymbols", function()
+  require("xmap.symbol_filter").open_ui()
+end, { desc = "Toggle which symbol types the Xmap minimap shows (session only)" })
