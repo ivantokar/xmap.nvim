@@ -90,7 +90,7 @@ Here's the full default configuration:
 require("xmap").setup({
   -- Window settings
   width = 40,              -- Width of minimap window
-  side = "right",          -- "right" or "left" (pinned to tabpage edge)
+  side = "right",          -- "right" or "left" of the active split
   auto_open = false,       -- Auto-open for supported filetypes
 
   -- Supported filetypes

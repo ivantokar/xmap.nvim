@@ -175,13 +175,19 @@ function M.create_buffer()
 
 	return buf
 end
-function M.create_window(bufnr)
+function M.create_window(bufnr, main_winid)
+	-- PURPOSE:
+	-- - Split next to the source window so the minimap stays paired with it.
+	-- CONSTRAINTS:
+	-- - Falls back to the current window when the source window is invalid.
 	local opts = config.get()
 	local current_win = vim.api.nvim_get_current_win()
+	local anchor = (main_winid and vim.api.nvim_win_is_valid(main_winid)) and main_winid or current_win
+	vim.api.nvim_set_current_win(anchor)
 	if opts.side == "left" then
-		vim.cmd("topleft vsplit")
+		vim.cmd("leftabove vsplit")
 	else
-		vim.cmd("botright vsplit")
+		vim.cmd("rightbelow vsplit")
 	end
 
 	local win = vim.api.nvim_get_current_win()
@@ -797,6 +803,52 @@ function M.throttled_update()
 
 	M.update()
 end
+local function is_beside(minimap_winid, main_winid)
+	-- PURPOSE:
+	-- - Detect whether the minimap is directly adjacent to its source window on the configured side.
+	local opts = config.get()
+	local mm = vim.fn.win_screenpos(minimap_winid)
+	local main = vim.fn.win_screenpos(main_winid)
+	if mm[1] == 0 or main[1] == 0 then
+		return true
+	end
+	if mm[1] < main[1] or mm[1] > main[1] + vim.api.nvim_win_get_height(main_winid) then
+		return false
+	end
+	if opts.side == "left" then
+		return main[2] == mm[2] + vim.api.nvim_win_get_width(minimap_winid) + 1
+	end
+	return mm[2] == main[2] + vim.api.nvim_win_get_width(main_winid) + 1
+end
+
+function M.relocate(main_winid)
+	-- PURPOSE:
+	-- - Move the single minimap window next to `main_winid`, keeping buffer and state.
+	if not (M.state.winid and vim.api.nvim_win_is_valid(M.state.winid)) then
+		return
+	end
+	if not (main_winid and vim.api.nvim_win_is_valid(main_winid)) or main_winid == M.state.winid then
+		return
+	end
+	if vim.api.nvim_win_get_tabpage(main_winid) ~= vim.api.nvim_win_get_tabpage(M.state.winid) then
+		return
+	end
+	if is_beside(M.state.winid, main_winid) then
+		return
+	end
+	local old_winid = M.state.winid
+	local focus_win = vim.api.nvim_get_current_win()
+	local ok, new_winid = pcall(M.create_window, M.state.bufnr, main_winid)
+	if not ok then
+		return
+	end
+	M.state.winid = new_winid
+	pcall(vim.api.nvim_win_close, old_winid, true)
+	if focus_win ~= old_winid and vim.api.nvim_win_is_valid(focus_win) then
+		pcall(vim.api.nvim_set_current_win, focus_win)
+	end
+end
+
 function M._follow_current_target()
 	-- PURPOSE:
 	-- - Reattach the minimap to the best supported buffer/window after editor state changes.
@@ -839,6 +891,10 @@ function M._follow_current_target()
 		M.state.main_bufnr = main_bufnr
 		M.state.main_winid = main_winid
 		M.state.navigation_anchor_line = nil
+
+		if win_changed then
+			M.relocate(main_winid)
+		end
 
 		if buffer_changed then
 			M.setup_autocommands()
@@ -917,7 +973,7 @@ function M.open()
 		return
 	end
 	local bufnr = M.create_buffer()
-	local winid = M.create_window(bufnr)
+	local winid = M.create_window(bufnr, main_winid)
 	M.state.bufnr = bufnr
 	M.state.winid = winid
 	M.state.main_bufnr = main_bufnr

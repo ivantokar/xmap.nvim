@@ -165,7 +165,11 @@ function M.setup_minimap_keymaps(minimap_bufnr, minimap_winid, main_bufnr, main_
         return
       end
 
-      M.jump_to_line(minimap_bufnr, minimap_winid, current_main_bufnr, current_main_winid)
+      local current_minimap_winid = minimap.state.winid
+      if not (current_minimap_winid and vim.api.nvim_win_is_valid(current_minimap_winid)) then
+        current_minimap_winid = minimap_winid
+      end
+      M.jump_to_line(minimap_bufnr, current_minimap_winid, current_main_bufnr, current_main_winid)
     end, { buffer = minimap_bufnr, silent = true, desc = "Jump to line" })
   end
   if opts.keymaps.close then
