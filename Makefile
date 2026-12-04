@@ -1,4 +1,4 @@
-.PHONY: test test-swift test-lua test-ts test-tsx test-c test-cpp test-follow dev clean install-local
+.PHONY: test test-swift test-lua test-ts test-tsx test-c test-cpp test-follow test-symbols dev clean install-local
 
 # PURPOSE:
 # - Manual smoke and local dev targets.
@@ -25,6 +25,9 @@ test-cpp:
 
 test-follow:
 	nvim --headless -n -i NONE -u test_config.lua -c "lua dofile('scripts/qa_follow_active_buffer.lua')"
+
+test-symbols:
+	nvim --headless -n -i NONE -u test_config.lua -c "lua dofile('scripts/qa_symbol_filter.lua')" -c "qa!"
 
 dev:
 	nvim -c "set rtp+=." test.swift
