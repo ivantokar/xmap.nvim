@@ -1,6 +1,5 @@
 
--- PURPOSE:
--- - Verify that bundled providers open and close the minimap cleanly.
+-- Verify that bundled providers open and close the minimap cleanly.
 
 local function assert_true(value, message)
   if not value then

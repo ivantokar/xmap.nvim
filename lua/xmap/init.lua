@@ -1,12 +1,11 @@
-
--- PURPOSE:
--- - Public entry point (`require("xmap")`): setup, open/close/toggle/focus/refresh, diagnostics.
--- - Exposes `M.symbols` (session symbol filter API, see `xmap.symbol_filter`).
--- CONSTRAINTS:
--- - Keep lazy-init behavior: any API call before `setup()` runs `setup()` with defaults.
--- - `setup()` may be called repeatedly (e.g. config reload); every autocmd lives in a cleared
---   augroup so repeated calls never stack duplicate handlers.
--- - Rendering and window logic belong to `xmap.minimap`; this file only wires modules together.
+-- Public entry point, `require("xmap")`. Provides setup, open/close/toggle/focus/refresh,
+-- diagnostics, and `M.symbols` (the session symbol filter, see `xmap.symbol_filter`).
+--
+-- Calling any API function before `setup()` runs `setup()` with defaults, so the plugin also
+-- works with zero configuration. `setup()` can safely be called again (for example on config
+-- reload): every autocommand is created in a cleared augroup, so handlers never pile up.
+--
+-- This file only wires modules together. Window and rendering logic lives in `xmap.minimap`.
 
 local M = {}
 local config = require("xmap.config")
@@ -115,8 +114,7 @@ function M.update_config(opts)
   end
 end
 function M.diagnose()
-  -- PURPOSE:
-  -- - Print enough parser/query state to debug Tree-sitter mismatches.
+  -- Print enough parser/query state to debug Tree-sitter mismatches.
   local bufnr = vim.api.nvim_get_current_buf()
   local filetype = vim.bo[bufnr].filetype
   local ts_lang = filetype

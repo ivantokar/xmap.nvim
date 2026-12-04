@@ -1,5 +1,4 @@
--- PURPOSE:
--- - Guard minimap placement beside the active split.
+-- Guard minimap placement beside the active split.
 
 local function assert_eq(actual, expected, message)
   if actual ~= expected then

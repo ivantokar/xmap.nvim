@@ -1,16 +1,15 @@
--- PURPOSE:
--- - Own the session-scoped symbol visibility filter and its floating checklist UI.
--- CONSTRAINTS:
--- - Session state never writes back to the persistent user config.
--- - Filtering happens at render time; buffers are not reparsed per toggle beyond a normal minimap update.
--- - Keywords not mapped to a group are always visible.
+-- Session-scoped symbol visibility filter and the `:XmapSymbols` checklist window.
+--
+-- Provider keywords (`fn`, `class`, `protocol`, ...) are grouped into a few user-facing groups
+-- such as Functions or Classes. Toggling a group only changes what is rendered; nothing is
+-- reparsed and the persistent config is never modified. Keywords that belong to no group (for
+-- example `return` or markdown headings) are always shown.
 
 local config = require("xmap.config")
 
 local M = {}
 
--- PURPOSE:
--- - Ordered semantic groups shown in the UI, with the provider keywords each one covers.
+-- Ordered semantic groups shown in the UI, with the provider keywords each one covers.
 M.groups = {
 	{ id = "functions", label = "Functions", keywords = { "function", "func", "fn", "init", "deinit", "subscript" } },
 	{ id = "methods", label = "Methods", keywords = { "method" } },

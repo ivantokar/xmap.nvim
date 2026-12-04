@@ -1,7 +1,8 @@
--- PURPOSE:
--- - Build TOC-style minimap entries for Markdown headings and rich blocks.
--- CONSTRAINTS:
--- - Never emit entries for lines inside fenced code blocks.
+-- Markdown provider. Builds a table of contents from ATX and setext headings and also lists
+-- code fences, images, links and HTML tags.
+--
+-- Lines inside fenced code blocks are never reported (see `get_fence_info`). Keyword ids are
+-- `H1`..`H6`, `code`, `image`, `link` and `html`.
 
 local M = {}
 
@@ -74,8 +75,7 @@ local function parse_fence_marker(text)
 end
 
 local function get_fence_info(all_lines)
-  -- PURPOSE:
-  -- - Cache code-fence open/inside state per line set.
+  -- Cache code-fence open/inside state per line set.
   if type(all_lines) ~= "table" then
     return nil
   end
@@ -285,8 +285,7 @@ local function html_tag_symbol(line_text)
   return { keyword = "html", capture_type = "class", display = "<" .. tag .. ">", icon = HTML_ICON }
 end
 function M.parse_symbol(line_text, line_nr, all_lines)
-  -- DO:
-  -- - Prefer headings before inline artifacts such as links or images.
+  -- Prefer headings before inline artifacts such as links or images.
   if type(line_text) ~= "string" or line_text == "" then
     return nil
   end

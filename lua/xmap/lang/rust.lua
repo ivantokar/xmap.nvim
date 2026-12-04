@@ -1,9 +1,8 @@
--- PURPOSE:
--- - Rust language provider: turns source lines into minimap symbol and comment entries.
--- CONSTRAINTS:
--- - Line-based heuristics only (no Tree-sitter needed to render); Tree-sitter queries below
---   are used for scope highlighting when a parser is installed.
--- - Comment handling is shared with the C provider (`//`, `///`, `//!`, `/* */`).
+-- Rust language provider: turns source lines into minimap symbol and comment entries.
+--
+-- Rendering uses line heuristics only, so it works without a Rust Tree-sitter parser. The Tree-
+-- sitter queries below are optional and only add scope highlighting when a parser is installed.
+-- Comments (`//`, `///`, `//!`, `/* */`) are handled by the C provider.
 
 local c = require("xmap.lang.c")
 
@@ -64,10 +63,10 @@ end
 local QUALIFIERS = { "pub", "default", "async", "unsafe", "safe", "extern", "const" }
 
 local function strip_qualifiers(text)
-	-- PURPOSE:
-	-- - Drop visibility and qualifier prefixes so item keywords are at the start of the line.
-	-- NOTE:
-	-- - `const` is only a qualifier when followed by another item keyword (`const fn`, `const unsafe fn`).
+	-- Drop visibility and qualifier prefixes so item keywords are at the start of the line.
+	--
+	-- `const` is only a qualifier when followed by another item keyword (`const fn`, `const
+	-- unsafe fn`).
 	local out = vim.trim(text)
 	out = out:gsub("^pub%s*%b()%s*", "pub ")
 	local changed = true
@@ -99,13 +98,13 @@ end
 local ITEM_KEYWORDS = { "fn", "mod", "struct", "enum", "union", "type", "macro_rules" }
 
 local function is_method(line_nr, all_lines)
-	-- PURPOSE:
-	-- - Tell a method (`fn` inside `impl`/`trait`) from a free function using indentation only.
-	-- ALGORITHM:
-	-- - Walk upward over lines with smaller indentation; the nearest one that starts an item decides.
-	--   `impl`/`trait` -> method; any other item (`fn`, `mod`, ...) -> not a method.
-	-- - Lines that are not item headers (`{`, `where`, `T: Bound,`, `}`) are skipped, which keeps
-	--   multi-line `impl ... where ... {` headers working.
+	-- Tell a method (`fn` inside `impl`/`trait`) from a free function using indentation only.
+	--
+	-- How it works: walk upward over lines with smaller indentation; the nearest one that
+	-- starts an item decides. `impl`/`trait` -> method; any other item (`fn`, `mod`, ...) ->
+	-- not a method.
+	-- Lines that are not item headers (`{`, `where`, `T: Bound,`, `}`) are skipped, which keeps
+	-- multi-line `impl ... where ... {` headers working.
 	if not (line_nr and all_lines and all_lines[line_nr]) then
 		return false
 	end
@@ -131,7 +130,8 @@ local function is_method(line_nr, all_lines)
 end
 
 local function item_name(rest)
-	-- Names may be raw identifiers (`r#type`) and are followed by generics, `(`, `:`, `{`, `;` or `=`.
+	-- Names may be raw identifiers (`r#type`) and are followed by generics, `(`, `:`, `{`, `;`
+	-- or `=`.
 	return rest:match("^(r#[%a_][%w_]*)") or rest:match("^([%a_][%w_]*)")
 end
 

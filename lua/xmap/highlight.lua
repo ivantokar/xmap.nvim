@@ -1,14 +1,15 @@
--- PURPOSE:
--- - Define xmap highlight groups and resolve theme-safe fallbacks.
--- CONSTRAINTS:
--- - Respect colorscheme links first; fall back only when the resolved group is empty.
+-- Defines the xmap highlight groups, derives theme-friendly colors, and wraps extmark
+-- highlighting.
+--
+-- Colorscheme links win; hard-coded fallbacks are used only when a resolved group is empty, and
+-- user overrides (`opts.highlights`) win over derived values. Groups are resolved eagerly, so
+-- `M.refresh` must run again on `ColorScheme`.
 
 local config = require("xmap.config")
 
 local M = {}
 
--- PURPOSE:
--- - Keep the complete public highlight surface in one map.
+-- Keep the complete public highlight surface in one map.
 M.groups = {
 	XmapBackground = { link = "Normal" },
 	XmapText = { link = "Comment" },
@@ -135,8 +136,7 @@ local function adjust_color(color, amount)
 end
 
 local function derive_cursor_bg()
-	-- DO:
-	-- - Prefer an existing visible theme background before synthesizing one.
+	-- Prefer an existing visible theme background before synthesizing one.
 	local cursor = get_resolved_hl("CursorLine")
 	local visual = get_resolved_hl("Visual")
 	local normal = get_resolved_hl("Normal")
@@ -168,8 +168,7 @@ local function get_highlight_overrides()
 end
 
 local function normalize_override(value)
-	-- PURPOSE:
-	-- - Accept either `link` shorthand or a full override table.
+	-- Accept either `link` shorthand or a full override table.
 	if type(value) == "string" then
 		return { link = value }
 	end
@@ -178,6 +177,7 @@ local function normalize_override(value)
 	end
 	return nil
 end
+-- (Re)define every xmap highlight group from the current colorscheme and user overrides.
 function M.setup()
 	local overrides = get_highlight_overrides()
 	for group_name, group_def in pairs(M.groups) do
@@ -219,10 +219,9 @@ function M.setup()
 	end
 end
 function M.apply(bufnr, ns_id, hl_group, line, col_start, col_end)
-	-- PURPOSE:
-	-- - Highlight one line range with an extmark (`nvim_buf_add_highlight` is deprecated since 0.11).
-	-- CONSTRAINTS:
-	-- - `col_end == -1` means "to end of line", matching the old API.
+	-- Highlight one line range with an extmark (`nvim_buf_add_highlight` is deprecated since 0.11).
+	--
+	-- `col_end == -1` means "to end of line", matching the old API.
 	local opts = { hl_group = hl_group, strict = false }
 	if col_end == nil or col_end < 0 then
 		opts.end_row = line + 1

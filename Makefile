@@ -1,7 +1,7 @@
 .PHONY: test test-swift test-lua test-ts test-tsx test-c test-cpp test-rust test-follow test-placement test-symbols dev clean install-local
 
-# PURPOSE:
-# - Manual smoke and local dev targets.
+# Manual smoke tests and local dev helpers. Targets named test-* open sample files with the
+# local checkout; test-follow/placement/symbols run headless checks from scripts/.
 test:
 	nvim -u test_config.lua test.swift
 

@@ -1,7 +1,8 @@
--- PURPOSE:
--- - Parse TypeScript/TSX declarations and comment forms for minimap rendering.
--- CONSTRAINTS:
--- - Treat JSX block comments as comment lines.
+-- TypeScript/JavaScript provider: functions, arrow functions, classes, interfaces, types,
+-- enums, namespaces, methods, and comments including JSX `{/* */}` blocks.
+--
+-- Reserved words and control-flow lines must never be reported as methods. The TSX provider
+-- builds on this one.
 
 local M = {}
 
@@ -54,8 +55,7 @@ local RESERVED = {
 }
 
 local function strip_ts_modifiers(text)
-  -- PURPOSE:
-  -- - Remove declaration modifiers before pattern matching.
+  -- Remove declaration modifiers before pattern matching.
   local out = ltrim(text)
 
   local function strip(pattern)
@@ -90,8 +90,7 @@ local function strip_ts_modifiers(text)
 end
 
 local function looks_like_arrow_function(rhs)
-  -- PURPOSE:
-  -- - Distinguish function-valued assignments from plain variables.
+  -- Distinguish function-valued assignments from plain variables.
   local text = ltrim(rhs or "")
   text = text:gsub("^async%s+", "")
 
@@ -115,8 +114,7 @@ local function looks_like_arrow_function(rhs)
 end
 
 local QUERY_VARIANTS = {
-  -- CONSTRAINTS:
-  -- - Keep a minimal fallback for parser/query compatibility.
+  -- Keep a minimal fallback for parser/query compatibility.
   [[
     (class_declaration) @class
     (interface_declaration) @class
@@ -259,8 +257,7 @@ function M.parse_symbol(line_text)
   return nil
 end
 function M.is_comment_line(trimmed)
-  -- PURPOSE:
-  -- - Detect TS, block, continuation, and JSX comment lines.
+  -- Detect TS, block, continuation, and JSX comment lines.
   return trimmed:match("^//")
     or trimmed:match("^/%*")
     or trimmed:match("^%*/")
@@ -323,9 +320,8 @@ local function find_enclosing_block_comment_start(all_lines, line_nr)
 end
 
 local function find_first_block_comment_entry(all_lines, start_line_nr)
-  -- ALGORITHM:
-  -- - Prefer the first non-tag text line inside the block.
-  -- - Fall back to the first marker line when the block is marker-only.
+  -- How it works: prefer the first non-tag text line inside the block.
+  -- Fall back to the first marker line when the block is marker-only.
   local marker_line_nr, marker_name, marker_text = nil, nil, nil
   do
     local text, marker = M.extract_comment(all_lines[start_line_nr] or "")
@@ -446,8 +442,7 @@ function M.extract_comment(line)
   return text, marker, is_doc_comment, raw_text
 end
 function M.render_comment(line, line_nr, all_lines)
-  -- PURPOSE:
-  -- - Collapse block comments to one rendered entry and skip closing lines.
+  -- Collapse block comments to one rendered entry and skip closing lines.
   local trimmed = vim.trim(line)
   if is_jsx_block_comment_line(trimmed) then
     local text, marker = M.extract_comment(line)

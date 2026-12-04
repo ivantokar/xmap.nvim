@@ -1,7 +1,9 @@
--- PURPOSE:
--- - Hide optional Tree-sitter integration behind a small cached API.
--- CONSTRAINTS:
--- - Query strings come from language providers, not this module.
+-- Optional structural information (scopes) from Neovim's built-in Tree-sitter.
+--
+-- Each language provider supplies one or more query strings, richest first. The first one that
+-- compiles for the installed parser is used and cached; failures are cached too so we do not
+-- retry or warn repeatedly. Every function returns an empty result when no parser exists,
+-- because rendering does not depend on Tree-sitter.
 
 local M = {}
 M.available = false
@@ -35,8 +37,7 @@ local function resolve_treesitter_language(filetype)
 end
 
 local function get_query_candidates(filetype)
-  -- PURPOSE:
-  -- - Accept provider query fallbacks without hard-coding provider shapes downstream.
+  -- Accept provider query fallbacks without hard-coding provider shapes downstream.
   local provider = lang.get(filetype)
   if not provider then
     return {}
@@ -60,8 +61,7 @@ local function get_query_candidates(filetype)
 end
 
 local function get_compiled_query(filetype)
-  -- CONSTRAINTS:
-  -- - Cache failed lookups as `false` to avoid repeated parse work and warnings.
+  -- Cache failed lookups as `false` to avoid repeated parse work and warnings.
   if M._compiled_queries[filetype] ~= nil then
     return M._compiled_queries[filetype] or nil
   end
@@ -87,12 +87,12 @@ local function get_compiled_query(filetype)
   return nil, last_error
 end
 function M.setup()
-  -- PURPOSE:
-  -- - Reset query caches and record whether Tree-sitter can be used at all.
-  -- CONSTRAINTS:
-  -- - Neovim >= 0.9 ships a Tree-sitter runtime; `nvim-treesitter` is only a parser installer
-  --   (and its `main` branch has no `require("nvim-treesitter")` contract to rely on).
-  --   So availability means "built-in API present"; per-buffer parser presence is checked in `get_parser`.
+  -- Reset query caches and record whether Tree-sitter can be used at all.
+  --
+  -- Neovim >= 0.9 ships a Tree-sitter runtime; `nvim-treesitter` is only a parser installer
+  -- (and its `main` branch has no `require("nvim-treesitter")` contract to rely on). So
+  -- availability means "built-in API present"; per-buffer parser presence is checked in
+  -- `get_parser`.
   M.available = vim.treesitter ~= nil and vim.treesitter.query ~= nil and vim.treesitter.get_parser ~= nil
 
   M._compiled_queries = {}
@@ -122,6 +122,9 @@ function M.get_tree(bufnr)
   local trees = parser:parse()
   return trees and trees[1] or nil
 end
+-- Returns { type, start_line, end_line, ... node }[] sorted by start line, or {} when no
+-- parser/query.
+-- `type` is the capture name from the provider query ("function" | "class" | "variable" ...).
 function M.get_structural_nodes(bufnr, filetype)
   if not M.available then
     return {}
@@ -139,8 +142,7 @@ function M.get_structural_nodes(bufnr, filetype)
 
   local query, last_error = get_compiled_query(filetype)
   if not query then
-    -- DO:
-    -- - Warn once per filetype.
+    -- Warn once per filetype.
     if not M._query_error_shown[filetype] then
       vim.notify(string.format("xmap.nvim: Failed to parse Tree-sitter query for %s", filetype), vim.log.levels.WARN)
       M._query_error_shown[filetype] = true
@@ -175,8 +177,7 @@ function M.get_scope_at_line(bufnr, filetype, line)
 
   for _, node in ipairs(nodes) do
     if node.start_line <= line and line <= node.end_line then
-      -- ALGORITHM:
-      -- - Prefer the smallest enclosing node as the active scope.
+      -- How it works: prefer the smallest enclosing node as the active scope.
       local range = node.end_line - node.start_line
       if range < smallest_range then
         smallest_range = range

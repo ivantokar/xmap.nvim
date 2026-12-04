@@ -7,7 +7,7 @@
 - Use Neovim's built-in Tree-sitter; `nvim-treesitter` is no longer required and the startup warning is gone.
 - Replace APIs deprecated in Neovim 0.10/0.11 (`nvim_buf_get/set_option`, `nvim_win_set_option`, `nvim_buf_add_highlight`, `vim.loop`).
 - Make `setup()` idempotent: autocmds now live in cleared augroups.
-- Document the language provider contract and add `docs/ARCHITECTURE.md`.
+- Rewrite code comments as plain prose (no PURPOSE/CONSTRAINTS labels), document the language provider contract, and add `docs/ARCHITECTURE.md`.
 
 ## 0.8.3 - 2026-07-30
 
