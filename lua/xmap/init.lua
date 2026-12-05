@@ -39,6 +39,11 @@ function M.setup_global_keymaps()
       M.toggle()
     end, { silent = true, desc = "Toggle Xmap minimap" })
   end
+  if opts.keymaps.symbols then
+    vim.keymap.set("n", opts.keymaps.symbols, function()
+      symbol_filter.open_ui()
+    end, { silent = true, desc = "Xmap symbol filter" })
+  end
   if opts.keymaps.focus then
     vim.keymap.set("n", opts.keymaps.focus, function()
       M.focus()

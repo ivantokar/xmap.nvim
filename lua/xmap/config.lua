@@ -22,6 +22,7 @@ M.defaults = {
 	keymaps = {
 		toggle = "<leader>mm",
 		focus = "<leader>mf",
+		symbols = "<leader>ms",
 		jump = "<CR>",
 		close = "q",
 	},
@@ -82,17 +83,14 @@ M.defaults = {
 		variables = true,
 		properties = true,
 		interfaces = true,
-	},
-	-- Default visibility per semantic symbol group; sessions can override via :XmapSymbols.
-	symbol_filter = {
-		functions = true,
-		methods = true,
-		classes = true,
-		structs = true,
-		enums = true,
-		variables = true,
-		properties = true,
-		interfaces = true,
+		aliases = true,
+		namespaces = true,
+		macros = true,
+		returns = true,
+		headings = true,
+		blocks = true,
+		comments = true,
+		markers = true,
 	},
 	highlights = {},
 	render = {

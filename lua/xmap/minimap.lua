@@ -307,6 +307,9 @@ function M.render_line(line, line_nr, current_line, all_lines, ctx)
 	if not content then
 		return nil
 	end
+	if not symbol_filter.is_kind_visible(entry_kind) then
+		return nil
+	end
 
 	local _, prefix = format_relative_prefix(line_nr, current_line, ctx.prefix_settings)
 	return prefix .. content, content, entry_kind, entry_symbol

@@ -106,6 +106,7 @@ require("xmap").setup({
   keymaps = {
     toggle = "<leader>mm",  -- Toggle minimap
     focus = "<leader>mf",   -- Focus minimap window
+    symbols = "<leader>ms", -- Open the symbol filter window (set to false to disable)
     jump = "<CR>",          -- Jump to line (inside minimap)
     close = "q",            -- Close minimap (inside minimap)
   },
@@ -194,7 +195,7 @@ require("xmap").setup({
 - `:XmapClose` - Close the minimap
 - `:XmapRefresh` - Force refresh the minimap
 - `:XmapFocus` - Focus the minimap window
-- `:XmapSymbols` - Open a checklist to show/hide symbol types for the current session (`<Space>`/`<CR>` toggle, `a` all, `n` none, `r` reset, `q`/`<Esc>` close). Session-only; your config is not modified. Lua API: `require("xmap").symbols.toggle("methods")`, `.enable(id)`, `.disable(id)`, `.reset()`. Groups: `functions`, `methods`, `classes`, `structs`, `enums`, `variables`, `properties`, `interfaces`. Configure startup defaults with the `symbol_filter` option.
+- `:XmapSymbols` - Open a checklist to show/hide symbol types for the current session (`<Space>`/`<CR>` toggle, `a` all, `n` none, `r` reset, `q`/`<Esc>` close). Session-only; your config is not modified. Lua API: `require("xmap").symbols.toggle("methods")`, `.enable(id)`, `.disable(id)`, `.reset()`. Groups: `functions`, `methods`, `classes`, `structs`, `enums`, `interfaces`, `aliases`, `namespaces`, `variables`, `properties`, `macros`, `returns`, `headings`, `blocks`, `comments`, `markers`. Configure startup defaults with the `symbol_filter` option.
 
 ### Default Keymaps
 
@@ -202,6 +203,7 @@ require("xmap").setup({
 
 - `<leader>mm` - Toggle minimap
 - `<leader>mf` - Open/focus minimap
+- `<leader>ms` - Open the symbol filter window (`:XmapSymbols`)
 
 **Inside Minimap** (configurable via `keymaps` option):
 

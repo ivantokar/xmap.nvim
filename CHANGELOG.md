@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add `keymaps.symbols` (default `<leader>ms`) to open the symbol filter window; set it to `false` to disable.
 - Add Rust support (`fn`, methods in `impl`/`trait`, `struct`, `enum`, `union`, `trait`, `impl`, `mod`, `type`, `const`, `static`, `macro_rules!`).
 - Fix Lua Tree-sitter query on current grammars (no `local_function` node) so structural nodes load again.
 - Use Neovim's built-in Tree-sitter; `nvim-treesitter` is no longer required and the startup warning is gone.
