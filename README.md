@@ -15,7 +15,7 @@ An **Xcode-style minimap** for Neovim with full **keyboard navigation** and **Tr
 
 ## Features
 
-- **Visual Minimap**: Side-by-side overview of your entire buffer
+- **Visual Minimap**: Side-by-side overview of your entire buffer, docked beside the active split and following you between splits
 - **Keyboard-Only Navigation**: No mouse required - navigate with standard Vim motions
 - **Smart Jump Indicators**: Colored arrows (🟢 up, 🔴 down) with distance and entity names
 - **Tree-sitter Integration**: Smart structural highlighting with Nerd Font icons for functions, classes, and more
@@ -23,6 +23,7 @@ An **Xcode-style minimap** for Neovim with full **keyboard navigation** and **Tr
 - **Performance Optimized**: Throttled updates and efficient rendering
 - **Fully Configurable**: Customize every aspect to fit your workflow
 - **Swift + TypeScript + Lua + Rust + Markdown + C/C++**: Bundled providers with a pluggable language architecture
+- **Symbol Filter**: `:XmapSymbols` (`<leader>ms`) toggles functions, classes, comments, TODO markers and more for the current session, without touching your config
 - **Compact Display**: Smaller font with icons for better space utilization
 
 ## Requirements
@@ -94,7 +95,7 @@ require("xmap").setup({
   auto_open = false,       -- Auto-open for supported filetypes
 
   -- Supported filetypes
-  filetypes = { "swift", "typescript", "typescriptreact", "lua", "markdown", "c", "cpp", "h", "hpp" },
+  filetypes = { "swift", "typescript", "typescriptreact", "lua", "markdown", "c", "cpp", "h", "hpp", "rust" },
 
   -- Filetypes to exclude
   exclude_filetypes = {
@@ -115,7 +116,7 @@ require("xmap").setup({
   treesitter = {
     enable = true,                    -- Enable Tree-sitter
     highlight_scopes = true,          -- Highlight functions/classes
-    languages = { "swift", "typescript", "typescriptreact", "lua", "markdown", "c", "cpp", "h", "hpp" },
+    languages = { "swift", "typescript", "typescriptreact", "lua", "markdown", "c", "cpp", "h", "hpp", "rust" },
   },
 
   -- Symbol filtering per language (keyed by filetype)
@@ -155,6 +156,19 @@ require("xmap").setup({
       exclude = {},
       highlight_keywords = {},
     },
+    rust = {
+      keywords = {},          -- When empty, uses Rust defaults (fn, struct, enum, trait, impl, ...)
+      exclude = {},
+      highlight_keywords = {},
+    },
+  },
+
+  -- Startup defaults for the :XmapSymbols filter (session toggles never change these)
+  symbol_filter = {
+    functions = true, methods = true, classes = true, structs = true, enums = true,
+    interfaces = true, aliases = true, namespaces = true, variables = true,
+    properties = true, macros = true, returns = true, headings = true,
+    blocks = true, comments = true, markers = true,
   },
 
   -- Highlight overrides (re-applies on ColorScheme)
@@ -264,14 +278,14 @@ xmap.nvim uses Tree-sitter to provide structural awareness and highlighting. Thi
 
 Bundled: **Swift**, **TypeScript**, **TypeScriptReact**, **Lua**, **Rust**, **Markdown**, **C/C++** (including header aliases `h`/`hpp`).
 
-To add another language later, add a provider module at `lua/xmap/lang/<filetype>.lua` and include the filetype in `filetypes` (and `treesitter.languages` if you want Tree-sitter highlighting).
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the pieces fit together. To add another language later, add a provider module at `lua/xmap/lang/<filetype>.lua` and include the filetype in `filetypes` (and `treesitter.languages` if you want Tree-sitter highlighting).
 
 ### Enabling Tree-sitter
 
 Tree-sitter integration is enabled by default. Make sure you have the parsers installed:
 
 ```vim
-:TSInstall swift typescript tsx lua c cpp
+:TSInstall swift typescript tsx lua c cpp rust
 ```
 
 To disable Tree-sitter features:
