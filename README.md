@@ -6,6 +6,15 @@
 
 [![ci](https://github.com/ivantokar/xmap.nvim/actions/workflows/ci.yml/badge.svg)](https://github.com/ivantokar/xmap.nvim/actions/workflows/ci.yml)
 [![release](https://github.com/ivantokar/xmap.nvim/actions/workflows/release.yml/badge.svg)](https://github.com/ivantokar/xmap.nvim/actions/workflows/release.yml)
+[![GitHub release](https://img.shields.io/github/v/release/ivantokar/xmap.nvim?sort=semver)](https://github.com/ivantokar/xmap.nvim/releases/latest)
+[![License: MIT](https://img.shields.io/github/license/ivantokar/xmap.nvim)](LICENSE)
+[![Neovim 0.9+](https://img.shields.io/badge/Neovim-0.9%2B-57A143?logo=neovim&logoColor=white)](https://neovim.io)
+[![Lua](https://img.shields.io/badge/Made%20with-Lua-2C2D72?logo=lua&logoColor=white)](https://www.lua.org)
+[![Tree-sitter](https://img.shields.io/badge/Tree--sitter-supported-4E9A06)](https://github.com/tree-sitter/tree-sitter)
+[![Last commit](https://img.shields.io/github/last-commit/ivantokar/xmap.nvim)](https://github.com/ivantokar/xmap.nvim/commits/main)
+[![Stars](https://img.shields.io/github/stars/ivantokar/xmap.nvim?style=flat)](https://github.com/ivantokar/xmap.nvim/stargazers)
+[![Issues](https://img.shields.io/github/issues/ivantokar/xmap.nvim)](https://github.com/ivantokar/xmap.nvim/issues)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
 An **Xcode-style minimap** for Neovim with full **keyboard navigation** and **Tree-sitter integration**. Navigate your code with a visual overview that respects your colorscheme.
 
