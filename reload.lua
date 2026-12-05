@@ -1,8 +1,7 @@
 
--- PURPOSE:
--- - Hot-reload xmap during interactive development.
--- CONSTRAINTS:
--- - Reset loaded modules before calling `setup()` again.
+-- Hot-reload xmap during interactive development.
+--
+-- Reset loaded modules before calling `setup()` again.
 
 print("Reloading xmap.nvim...")
 local ok = pcall(function()

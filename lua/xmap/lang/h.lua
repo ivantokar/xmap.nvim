@@ -1,5 +1,4 @@
--- PURPOSE:
--- - Alias `.h` to the C provider by default.
--- CONSTRAINTS:
--- - Preserve legacy C-header behavior unless user config remaps the filetype.
+-- Alias for `.h` files. They use the C provider by default, which keeps the legacy behavior
+-- unless the user maps the filetype to something else.
+
 return require("xmap.lang.c")

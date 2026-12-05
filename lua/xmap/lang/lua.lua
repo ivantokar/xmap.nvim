@@ -1,5 +1,7 @@
--- PURPOSE:
--- - Parse Lua symbols/comments for minimap rendering and Tree-sitter fallbacks.
+-- Lua provider: `function` and `local function`, `local`, `return`, and `--` comments.
+--
+-- The Tree-sitter query variants cover both old and new tree-sitter-lua grammars (see
+-- `QUERY_VARIANTS`).
 
 local M = {}
 
@@ -16,8 +18,14 @@ local function ltrim(text)
 end
 
 local QUERY_VARIANTS = {
-  -- CONSTRAINTS:
-  -- - Order queries from richest to most compatible.
+  -- Order queries from richest to most compatible.
+  -- Current tree-sitter-lua (Neovim 0.10+) has no `local_function` node: `local function` is a
+  -- `function_declaration`. Older grammars still need the variants that list it.
+  [[
+    (function_declaration) @function
+    (field) @variable
+    (variable_declaration) @variable
+  ]],
   [[
     (function_declaration) @function
     (local_function) @function
@@ -88,8 +96,7 @@ function M.is_comment_line(trimmed)
   return trimmed:match("^%-%-") ~= nil
 end
 function M.is_file_header(lines, line_nr)
-  -- PURPOSE:
-  -- - Suppress banner-style comment blocks near the top of a file.
+  -- Suppress banner-style comment blocks near the top of a file.
   if line_nr > 50 then
     return false
   end
@@ -162,8 +169,7 @@ function M.extract_comment(line)
   return text, marker, is_doc_comment, raw_text
 end
 function M.render_comment(line, line_nr, all_lines)
-  -- PURPOSE:
-  -- - Render marker comments and non-header comments only.
+  -- Render marker comments and non-header comments only.
   local text, marker = M.extract_comment(line)
   if marker then
     return { kind = "marker", marker = marker, text = text or "" }

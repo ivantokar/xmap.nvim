@@ -1,8 +1,11 @@
-
--- PURPOSE:
--- - Expose the public xmap API and wire core modules on setup.
--- CONSTRAINTS:
--- - Keep lazy-init behavior for direct API calls before `setup()`.
+-- Public entry point, `require("xmap")`. Provides setup, open/close/toggle/focus/refresh,
+-- diagnostics, and `M.symbols` (the session symbol filter, see `xmap.symbol_filter`).
+--
+-- Calling any API function before `setup()` runs `setup()` with defaults, so the plugin also
+-- works with zero configuration. `setup()` can safely be called again (for example on config
+-- reload): every autocommand is created in a cleared augroup, so handlers never pile up.
+--
+-- This file only wires modules together. Window and rendering logic lives in `xmap.minimap`.
 
 local M = {}
 local config = require("xmap.config")
@@ -20,6 +23,7 @@ function M.setup(opts)
   M.setup_global_keymaps()
   M.setup_auto_open()
   vim.api.nvim_create_autocmd("ColorScheme", {
+    group = vim.api.nvim_create_augroup("XmapColorScheme", { clear = true }),
     pattern = "*",
     callback = function()
       highlight.refresh()
@@ -43,11 +47,13 @@ function M.setup_global_keymaps()
 end
 function M.setup_auto_open()
   local opts = config.get()
+  local group = vim.api.nvim_create_augroup("XmapAutoOpen", { clear = true })
 
   if not opts.auto_open then
     return
   end
   vim.api.nvim_create_autocmd({ "BufEnter", "FileType" }, {
+    group = group,
     pattern = "*",
     callback = function()
       local filetype = vim.bo.filetype
@@ -108,10 +114,9 @@ function M.update_config(opts)
   end
 end
 function M.diagnose()
-  -- PURPOSE:
-  -- - Print enough parser/query state to debug Tree-sitter mismatches.
+  -- Print enough parser/query state to debug Tree-sitter mismatches.
   local bufnr = vim.api.nvim_get_current_buf()
-  local filetype = vim.api.nvim_buf_get_option(bufnr, "filetype")
+  local filetype = vim.bo[bufnr].filetype
   local ts_lang = filetype
   if vim.treesitter and vim.treesitter.language and vim.treesitter.language.get_lang then
     ts_lang = vim.treesitter.language.get_lang(filetype) or filetype
@@ -120,8 +125,7 @@ function M.diagnose()
   print("=== xmap.nvim Diagnostics ===")
   print("Filetype: " .. filetype)
   print("Tree-sitter language: " .. ts_lang)
-  local ts_ok, _ = pcall(require, "nvim-treesitter")
-  print("nvim-treesitter available: " .. tostring(ts_ok))
+  print("Built-in Tree-sitter available: " .. tostring(treesitter.available))
   local parser = vim.treesitter.get_parser(bufnr, nil, { error = false })
   print("Tree-sitter parser for " .. filetype .. ": " .. tostring(parser ~= nil))
   

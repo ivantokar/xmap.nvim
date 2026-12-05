@@ -1,6 +1,7 @@
-
--- PURPOSE:
--- - Parse C++ declarations/comments for minimap rendering.
+-- C++ provider: everything the C provider handles, plus classes, namespaces, `using`, and
+-- methods.
+--
+-- Matching is line based. Also serves `.hpp`, `.cc` and `.cxx` through small alias modules.
 
 local M = {}
 M.default_symbol_keywords = {
@@ -30,8 +31,7 @@ local CONTROL_KEYWORDS = {
 	["delete"] = true,
 }
 local QUERY_VARIANTS = {
-	-- CONSTRAINTS:
-	-- - Keep a compatibility fallback for parser/version drift.
+	-- Keep a compatibility fallback for parser/version drift.
 	[[
     (function_definition) @function
     (class_specifier) @class
@@ -61,8 +61,7 @@ local function ltrim(text)
 	return (text:gsub("^%s+", ""))
 end
 local function strip_modifiers(text)
-	-- PURPOSE:
-	-- - Remove leading declaration modifiers before pattern matching.
+	-- Remove leading declaration modifiers before pattern matching.
 	local out = ltrim(text)
 	local patterns = {
 		"^(static)%s+",
@@ -177,8 +176,7 @@ function M.is_comment_line(trimmed)
 end
 
 function M.extract_comment(line)
-	-- PURPOSE:
-	-- - Normalize C++ comment text and marker prefixes for rendering.
+	-- Normalize C++ comment text and marker prefixes for rendering.
 	local trimmed = vim.trim(line)
 	local text = trimmed:gsub("^//+%s*", ""):gsub("^/%*+%s*", ""):gsub("^%*+%s*", ""):gsub("%s*%*/$", "")
 	if text == "" then
@@ -215,8 +213,7 @@ function M.extract_comment(line)
 end
 
 function M.render_comment(line)
-	-- PURPOSE:
-	-- - Render either a marker or a plain comment entry.
+	-- Render either a marker or a plain comment entry.
 	local text, marker = M.extract_comment(line)
 	if marker then
 		return { kind = "marker", marker = marker, text = text or "" }

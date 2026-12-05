@@ -1,7 +1,7 @@
--- PURPOSE:
--- - Extend the TypeScript provider with React hook/component heuristics.
--- CONSTRAINTS:
--- - Defer to the base TypeScript provider when React-specific patterns do not match.
+-- TSX provider: the TypeScript provider plus React components and hooks such as `useState`.
+--
+-- React-specific patterns are tried first; anything that does not match falls through to the
+-- TypeScript provider unchanged.
 
 local ts = require("xmap.lang.typescript")
 
@@ -162,8 +162,7 @@ local function is_wrapped_react_component(rhs)
 end
 
 local function parse_react_hook_symbol(cleaned)
-  -- PURPOSE:
-  -- - Surface hook calls and hook assignments as dedicated minimap entries.
+  -- Surface hook calls and hook assignments as dedicated minimap entries.
   do
     local hook_name, first_arg = parse_hook_call(cleaned)
     if hook_name then
@@ -247,8 +246,7 @@ local QUERY_VARIANTS = {
 }
 
 function M.get_queries()
-  -- DO:
-  -- - Prepend TSX-specific captures before the base TypeScript fallbacks.
+  -- Prepend TSX-specific captures before the base TypeScript fallbacks.
   local base = {}
   if type(ts.get_queries) == "function" then
     local ok, queries = pcall(ts.get_queries)

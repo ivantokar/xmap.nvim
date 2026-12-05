@@ -22,13 +22,13 @@ An **Xcode-style minimap** for Neovim with full **keyboard navigation** and **Tr
 - **Colorscheme Aware**: Uses highlight groups - no hard-coded colors
 - **Performance Optimized**: Throttled updates and efficient rendering
 - **Fully Configurable**: Customize every aspect to fit your workflow
-- **Swift + TypeScript + Lua + Markdown + C/C++**: Bundled providers with a pluggable language architecture
+- **Swift + TypeScript + Lua + Rust + Markdown + C/C++**: Bundled providers with a pluggable language architecture
 - **Compact Display**: Smaller font with icons for better space utilization
 
 ## Requirements
 
-- Neovim 0.9.0 or higher
-- [nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter) (optional, for structural highlighting)
+- Neovim 0.9.0 or higher (tested on 0.12)
+- Tree-sitter parsers (optional, for structural highlighting; Neovim's built-in Tree-sitter is used, [nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter) is only a convenient parser installer)
 
 ## Installation
 
@@ -260,7 +260,7 @@ xmap.nvim uses Tree-sitter to provide structural awareness and highlighting. Thi
 
 ### Supported Languages
 
-Bundled: **Swift**, **TypeScript**, **TypeScriptReact**, **Lua**, **Markdown**, **C/C++** (including header aliases `h`/`hpp`).
+Bundled: **Swift**, **TypeScript**, **TypeScriptReact**, **Lua**, **Rust**, **Markdown**, **C/C++** (including header aliases `h`/`hpp`).
 
 To add another language later, add a provider module at `lua/xmap/lang/<filetype>.lua` and include the filetype in `filetypes` (and `treesitter.languages` if you want Tree-sitter highlighting).
 

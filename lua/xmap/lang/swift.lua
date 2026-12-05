@@ -1,5 +1,9 @@
--- PURPOSE:
--- - Parse Swift declarations/comments with parser-version-safe query fallbacks.
+-- Swift provider: func/init/deinit/subscript,
+-- class/struct/enum/protocol/extension/actor/typealias, let/var, file headers and comments.
+--
+-- Attributes (`@MainActor`) and modifiers (`public`, `final`, ...) are stripped before
+-- matching. Several Tree-sitter query variants are kept because node names in `tree-sitter-
+-- swift` changed between parser versions; the first one that compiles is used.
 
 local M = {}
 
@@ -38,8 +42,7 @@ local function ltrim(text)
 end
 
 local function strip_swift_attributes(text)
-  -- PURPOSE:
-  -- - Ignore leading Swift attributes before keyword detection.
+  -- Ignore leading Swift attributes before keyword detection.
   local out = ltrim(text)
 
   while true do
@@ -57,8 +60,7 @@ local function strip_swift_attributes(text)
 end
 
 local function strip_swift_modifiers(text)
-  -- PURPOSE:
-  -- - Remove declaration modifiers that obscure the primary symbol keyword.
+  -- Remove declaration modifiers that obscure the primary symbol keyword.
   local out = ltrim(text)
 
   local function strip(pattern)
@@ -115,8 +117,7 @@ local function capture_value_name_after(keyword, text)
 end
 
 local QUERY_VARIANTS = {
-  -- CONSTRAINTS:
-  -- - Keep fallback order aligned with known Swift parser node drift.
+  -- Keep fallback order aligned with known Swift parser node drift.
   [[
     (class_declaration) @class
     (struct_declaration) @class
@@ -234,8 +235,7 @@ function M.is_comment_line(trimmed)
   return trimmed:match("^//") or trimmed:match("^/%*") or trimmed:match("^%*")
 end
 function M.is_file_header(lines, line_nr)
-  -- PURPOSE:
-  -- - Suppress large header comment blocks near file start.
+  -- Suppress large header comment blocks near file start.
   if line_nr > 50 then
     return false
   end
@@ -310,8 +310,7 @@ function M.extract_comment(line)
   return text, marker, is_doc_comment, raw_text
 end
 function M.render_comment(line, line_nr, all_lines)
-  -- PURPOSE:
-  -- - Render marker comments and regular comments outside file headers.
+  -- Render marker comments and regular comments outside file headers.
   local text, marker = M.extract_comment(line)
   if marker then
     return { kind = "marker", marker = marker, text = text or "" }

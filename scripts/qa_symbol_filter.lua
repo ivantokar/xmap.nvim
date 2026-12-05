@@ -1,5 +1,4 @@
--- PURPOSE:
--- - Guard the session-scoped symbol filter.
+-- Guard the session-scoped symbol filter.
 
 local function assert_true(cond, message)
   if not cond then

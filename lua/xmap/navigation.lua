@@ -1,7 +1,9 @@
--- PURPOSE:
--- - Own jumps and cursor sync between minimap and source window.
--- CONSTRAINTS:
--- - Resolve all navigation through `line_mapping` when available.
+-- Keeps the minimap and the source window in sync: jumping, centering, mirroring the cursor,
+-- and the minimap keymaps.
+--
+-- Rows are translated through `line_mapping` (minimap row -> source row). Because the minimap
+-- can be moved to another window, never rely on a window id captured when keymaps were
+-- installed; look up the live windows in `xmap.minimap.state` instead.
 
 local config = require("xmap.config")
 
@@ -22,6 +24,7 @@ function M.get_main_cursor_line(winid)
   local cursor = vim.api.nvim_win_get_cursor(winid)
   return cursor[1]
 end
+-- Move the source window to the source row mapped to the minimap cursor row, then focus it.
 function M.jump_to_line(minimap_bufnr, minimap_winid, main_bufnr, main_winid)
   if not vim.api.nvim_win_is_valid(minimap_winid) or not vim.api.nvim_win_is_valid(main_winid) then
     return
@@ -72,6 +75,7 @@ function M.center_main_on_minimap_cursor(minimap_winid, main_bufnr, main_winid, 
     end)
   end
 end
+-- Place the minimap cursor on the entry nearest to source row `main_line`.
 function M.update_minimap_cursor(minimap_winid, main_line, line_mapping)
   if not vim.api.nvim_win_is_valid(minimap_winid) then
     return
@@ -80,9 +84,8 @@ function M.update_minimap_cursor(minimap_winid, main_line, line_mapping)
   local minimap_line = main_line
 
   if type(line_mapping) == "table" and #line_mapping > 0 then
-    -- ALGORITHM:
-    -- - Pick the nearest rendered line at or before `main_line`.
-    -- - Use binary search because `line_mapping` is sorted by source line.
+    -- How it works: pick the nearest rendered line at or before `main_line`.
+    -- Use binary search because `line_mapping` is sorted by source line.
     local lo, hi = 1, #line_mapping
     local best = 1
 
@@ -133,9 +136,8 @@ function M.setup_minimap_keymaps(minimap_bufnr, minimap_winid, main_bufnr, main_
   local opts = config.get()
   if opts.keymaps.jump then
     vim.keymap.set("n", opts.keymaps.jump, function()
-      -- CONSTRAINTS:
-      -- - Resolve the current target from minimap state.
-      -- - Do not trust the window captured when keymaps were installed.
+      -- Resolve the current target from minimap state.
+      -- Do not trust the window captured when keymaps were installed.
       local minimap = require("xmap.minimap")
       local current_main_bufnr = minimap.state.main_bufnr
       local current_main_winid = minimap.state.main_winid

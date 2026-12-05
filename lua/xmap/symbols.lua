@@ -1,7 +1,9 @@
--- PURPOSE:
--- - Resolve visible and highlighted keywords from per-language config.
--- CONSTRAINTS:
--- - Preserve backwards-compatible aliases for older config keys.
+-- Decides which provider keywords are shown or highlighted for a filetype, by layering the
+-- user's `opts.symbols.<filetype>` over the provider defaults.
+--
+-- The base list comes from the first non-empty of `keywords`, `visible_keywords`, `include`,
+-- then the provider defaults; `exclude` is applied last. This is the static, persistent
+-- allowlist. The runtime toggle is `xmap.symbol_filter`.
 
 local M = {}
 
@@ -34,8 +36,7 @@ local function get_lang_opts(opts, filetype)
 end
 
 local function get_base_keywords_list(lang_opts, default_keywords)
-  -- DO:
-  -- - Prefer explicit allowlists before provider defaults.
+  -- Prefer explicit allowlists before provider defaults.
   if type(lang_opts.keywords) == "table" and not is_empty(lang_opts.keywords) then
     return lang_opts.keywords
   end
@@ -48,14 +49,14 @@ local function get_base_keywords_list(lang_opts, default_keywords)
 
   return default_keywords or {}
 end
+-- Returns a set { [keyword] = true } of keywords the minimap may render for `filetype`.
 function M.get_enabled_keyword_set(opts, filetype, default_keywords)
   local lang_opts = get_lang_opts(opts, filetype)
   local base = get_base_keywords_list(lang_opts, default_keywords)
 
   local enabled = list_to_set(base)
   if type(lang_opts.exclude) == "table" and not is_empty(lang_opts.exclude) then
-    -- CONSTRAINTS:
-    -- - Apply `exclude` after the base list so it works for both defaults and allowlists.
+    -- Apply `exclude` after the base list so it works for both defaults and allowlists.
     local exclude_set = list_to_set(lang_opts.exclude)
     for keyword in pairs(exclude_set) do
       enabled[keyword] = nil
@@ -64,13 +65,13 @@ function M.get_enabled_keyword_set(opts, filetype, default_keywords)
 
   return enabled
 end
+-- Returns the keyword list that receives highlighting; falls back to the visible base list.
 function M.get_highlight_keywords(opts, filetype, default_keywords)
   local lang_opts = get_lang_opts(opts, filetype)
   if type(lang_opts.highlight_keywords) == "table" and not is_empty(lang_opts.highlight_keywords) then
     return lang_opts.highlight_keywords
   end
-  -- DO:
-  -- - Fall back to the visible keyword base when highlight-specific config is absent.
+  -- Fall back to the visible keyword base when highlight-specific config is absent.
   local base = get_base_keywords_list(lang_opts, default_keywords)
   return base or {}
 end

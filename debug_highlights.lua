@@ -1,6 +1,5 @@
 
--- PURPOSE:
--- - Print resolved highlight values for manual theme debugging.
+-- Print resolved highlight values for manual theme debugging.
 
 print("=== Current Xmap Highlight Groups ===\n")
 

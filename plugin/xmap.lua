@@ -1,5 +1,5 @@
--- PURPOSE:
--- - Register user commands once per Neovim session.
+-- Registers the `:Xmap*` user commands once per Neovim session. The commands only `require` the
+-- plugin when they run, so startup stays cheap. Keep setup logic out of this file.
 
 if vim.g.loaded_xmap then
   return

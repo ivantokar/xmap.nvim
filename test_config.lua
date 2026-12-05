@@ -1,5 +1,4 @@
--- PURPOSE:
--- - Load xmap from the current checkout with stable local test defaults.
+-- Load xmap from the current checkout with stable local test defaults.
 
 vim.opt.rtp:prepend(".")
 require("xmap").setup({
