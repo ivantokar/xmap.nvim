@@ -106,6 +106,7 @@ require("xmap").setup({
   keymaps = {
     toggle = "<leader>mm",  -- Toggle minimap
     focus = "<leader>mf",   -- Focus minimap window
+    symbols = "<leader>ms", -- Open the symbol filter window (set to false to disable)
     jump = "<CR>",          -- Jump to line (inside minimap)
     close = "q",            -- Close minimap (inside minimap)
   },
@@ -202,6 +203,7 @@ require("xmap").setup({
 
 - `<leader>mm` - Toggle minimap
 - `<leader>mf` - Open/focus minimap
+- `<leader>ms` - Open the symbol filter window (`:XmapSymbols`)
 
 **Inside Minimap** (configurable via `keymaps` option):
 

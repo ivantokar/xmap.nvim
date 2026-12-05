@@ -22,6 +22,7 @@ M.defaults = {
 	keymaps = {
 		toggle = "<leader>mm",
 		focus = "<leader>mf",
+		symbols = "<leader>ms",
 		jump = "<CR>",
 		close = "q",
 	},

@@ -43,4 +43,11 @@ assert_true(xmap.symbols.is_enabled("functions"), "r should reset")
 vim.api.nvim_feedkeys("q", "x", false)
 assert_true(not vim.api.nvim_win_is_valid(ui_win), "q should close the UI")
 
+-- The configured hotkey must open the same window.
+local map = vim.fn.maparg(xmap.get_config().keymaps.symbols, "n", false, true)
+assert_true(map and map.callback, "symbols keymap should be registered")
+map.callback()
+assert_true(vim.api.nvim_win_get_config(0).relative == "editor", "hotkey should open the symbols window")
+vim.api.nvim_feedkeys("q", "x", false)
+
 print("qa_symbol_filter OK")
