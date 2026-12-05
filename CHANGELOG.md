@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.1 - 2026-12-05
+
+- Add release, license, Neovim, Lua, Tree-sitter and repository badges to the README.
+
 ## 0.9.0 - 2026-12-05
 
 - Place the minimap beside the active split and re-dock it when focus moves to another split.
