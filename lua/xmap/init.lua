@@ -10,7 +10,9 @@ local highlight = require("xmap.highlight")
 local treesitter = require("xmap.treesitter")
 local minimap = require("xmap.minimap")
 local navigation = require("xmap.navigation")
+local symbol_filter = require("xmap.symbol_filter")
 M._initialized = false
+M.symbols = symbol_filter
 function M.setup(opts)
   config.setup(opts or {})
   highlight.setup()
