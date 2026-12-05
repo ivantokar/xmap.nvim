@@ -195,7 +195,7 @@ require("xmap").setup({
 - `:XmapClose` - Close the minimap
 - `:XmapRefresh` - Force refresh the minimap
 - `:XmapFocus` - Focus the minimap window
-- `:XmapSymbols` - Open a checklist to show/hide symbol types for the current session (`<Space>`/`<CR>` toggle, `a` all, `n` none, `r` reset, `q`/`<Esc>` close). Session-only; your config is not modified. Lua API: `require("xmap").symbols.toggle("methods")`, `.enable(id)`, `.disable(id)`, `.reset()`. Groups: `functions`, `methods`, `classes`, `structs`, `enums`, `interfaces`, `aliases`, `namespaces`, `variables`, `properties`, `macros`, `returns`, `headings`, `blocks`. Configure startup defaults with the `symbol_filter` option.
+- `:XmapSymbols` - Open a checklist to show/hide symbol types for the current session (`<Space>`/`<CR>` toggle, `a` all, `n` none, `r` reset, `q`/`<Esc>` close). Session-only; your config is not modified. Lua API: `require("xmap").symbols.toggle("methods")`, `.enable(id)`, `.disable(id)`, `.reset()`. Groups: `functions`, `methods`, `classes`, `structs`, `enums`, `interfaces`, `aliases`, `namespaces`, `variables`, `properties`, `macros`, `returns`, `headings`, `blocks`, `comments`, `markers`. Configure startup defaults with the `symbol_filter` option.
 
 ### Default Keymaps
 

@@ -24,15 +24,23 @@ M.groups = {
 	{ id = "macros", label = "Macros / Defines", keywords = { "define", "macro" } },
 	{ id = "returns", label = "Returns", keywords = { "return" } },
 	{ id = "headings", label = "Markdown headings", keywords = { "H1", "H2", "H3", "H4", "H5", "H6" } },
+	{ id = "comments", label = "Comments", kinds = { "comment", "commented_symbol" } },
+	{ id = "markers", label = "Markers (TODO / FIXME / NOTE ...)", kinds = { "marker" } },
 	{ id = "blocks", label = "Markdown code / images / links / HTML", keywords = { "code", "image", "link", "html" } },
 }
 
+-- Groups match either provider symbol keywords (`keywords`) or minimap entry kinds (`kinds`),
+-- the latter being how comments and TODO-style markers are told apart from symbols.
 local keyword_to_group = {}
+local kind_to_group = {}
 local group_ids = {}
 for _, group in ipairs(M.groups) do
 	group_ids[group.id] = true
-	for _, keyword in ipairs(group.keywords) do
+	for _, keyword in ipairs(group.keywords or {}) do
 		keyword_to_group[keyword] = group.id
+	end
+	for _, kind in ipairs(group.kinds or {}) do
+		kind_to_group[kind] = group.id
 	end
 end
 
@@ -72,6 +80,15 @@ end
 
 function M.is_keyword_visible(keyword)
 	local id = keyword_to_group[keyword]
+	if not id then
+		return true
+	end
+	return M.is_enabled(id)
+end
+
+-- True when entries of this kind ("comment", "marker", "commented_symbol", "symbol") may be shown.
+function M.is_kind_visible(kind)
+	local id = kind_to_group[kind]
 	if not id then
 		return true
 	end

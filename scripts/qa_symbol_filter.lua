@@ -43,6 +43,32 @@ assert_true(xmap.symbols.is_enabled("functions"), "r should reset")
 vim.api.nvim_feedkeys("q", "x", false)
 assert_true(not vim.api.nvim_win_is_valid(ui_win), "q should close the UI")
 
+-- Comments and markers can be hidden independently. Use a dedicated buffer so the fixture is explicit.
+vim.cmd("silent enew")
+vim.bo.filetype = "swift"
+vim.api.nvim_buf_set_lines(0, 0, -1, false, {
+  "// TODO: marker line",
+  "// plain comment line",
+  "func a() {}",
+})
+xmap.refresh()
+vim.wait(200, function()
+  return minimap.state.main_bufnr == vim.api.nvim_get_current_buf()
+end, 10)
+xmap.symbols.reset()
+xmap.update_config({})
+minimap.update()
+assert_true(minimap_text():find("marker line", 1, true), "marker should show by default")
+assert_true(minimap_text():find("plain comment", 1, true), "comment should show by default")
+xmap.symbols.disable("markers")
+assert_true(not minimap_text():find("marker line", 1, true), "markers should be hidden")
+assert_true(minimap_text():find("plain comment", 1, true), "comments should stay when only markers hidden")
+xmap.symbols.enable("markers")
+xmap.symbols.disable("comments")
+assert_true(not minimap_text():find("plain comment", 1, true), "comments should be hidden")
+assert_true(minimap_text():find("marker line", 1, true), "markers should stay when only comments hidden")
+xmap.symbols.reset()
+
 -- The configured hotkey must open the same window.
 local map = vim.fn.maparg(xmap.get_config().keymaps.symbols, "n", false, true)
 assert_true(map and map.callback, "symbols keymap should be registered")

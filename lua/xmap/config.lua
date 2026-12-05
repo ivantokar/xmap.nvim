@@ -89,6 +89,8 @@ M.defaults = {
 		returns = true,
 		headings = true,
 		blocks = true,
+		comments = true,
+		markers = true,
 	},
 	highlights = {},
 	render = {
