@@ -14,11 +14,17 @@ M.groups = {
 	{ id = "functions", label = "Functions", keywords = { "function", "func", "fn", "init", "deinit", "subscript" } },
 	{ id = "methods", label = "Methods", keywords = { "method" } },
 	{ id = "classes", label = "Classes", keywords = { "class", "actor", "extension", "impl" } },
-	{ id = "structs", label = "Structs", keywords = { "struct", "union" } },
+	{ id = "structs", label = "Structs / Unions", keywords = { "struct", "union" } },
 	{ id = "enums", label = "Enums", keywords = { "enum" } },
-	{ id = "variables", label = "Variables", keywords = { "var", "let", "const", "static", "local" } },
-	{ id = "properties", label = "Properties", keywords = { "property", "field" } },
-	{ id = "interfaces", label = "Interfaces / Protocols", keywords = { "interface", "protocol", "trait", "type", "typealias" } },
+	{ id = "interfaces", label = "Interfaces / Protocols / Traits", keywords = { "interface", "protocol", "trait" } },
+	{ id = "aliases", label = "Type aliases", keywords = { "type", "typealias", "typedef", "using" } },
+	{ id = "namespaces", label = "Namespaces / Modules", keywords = { "namespace", "module", "mod" } },
+	{ id = "variables", label = "Variables / Constants", keywords = { "var", "let", "const", "static", "local" } },
+	{ id = "properties", label = "Properties / Fields", keywords = { "property", "field" } },
+	{ id = "macros", label = "Macros / Defines", keywords = { "define", "macro" } },
+	{ id = "returns", label = "Returns", keywords = { "return" } },
+	{ id = "headings", label = "Markdown headings", keywords = { "H1", "H2", "H3", "H4", "H5", "H6" } },
+	{ id = "blocks", label = "Markdown code / images / links / HTML", keywords = { "code", "image", "link", "html" } },
 }
 
 local keyword_to_group = {}
@@ -132,7 +138,8 @@ local function render_ui()
 		table.insert(lines, string.format("[%s] %s", M.is_enabled(group.id) and "x" or " ", group.label))
 	end
 	table.insert(lines, "")
-	table.insert(lines, "<Space>/<CR> toggle  a all  n none  r reset  q close")
+	table.insert(lines, "<Space>/<CR> toggle   a all   n none")
+	table.insert(lines, "r reset   q / <Esc> close")
 	vim.bo[ui.bufnr].modifiable = true
 	vim.api.nvim_buf_set_lines(ui.bufnr, 0, -1, false, lines)
 	vim.bo[ui.bufnr].modifiable = false
@@ -160,8 +167,8 @@ function M.open_ui()
 	ui.bufnr = bufnr
 	render_ui()
 
-	local width = 52
-	local height = #M.groups + 4
+	local width = 58
+	local height = math.min(#M.groups + 5, math.max(5, vim.o.lines - 4))
 	ui.winid = vim.api.nvim_open_win(bufnr, true, {
 		relative = "editor",
 		width = width,

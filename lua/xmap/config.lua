@@ -83,6 +83,12 @@ M.defaults = {
 		variables = true,
 		properties = true,
 		interfaces = true,
+		aliases = true,
+		namespaces = true,
+		macros = true,
+		returns = true,
+		headings = true,
+		blocks = true,
 	},
 	highlights = {},
 	render = {
