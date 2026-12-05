@@ -1,8 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.9.0 - 2026-12-05
 
-- Add `keymaps.symbols` (default `<leader>ms`) to open the symbol filter window; set it to `false` to disable.
+- Place the minimap beside the active split and re-dock it when focus moves to another split.
+- Add the session-scoped symbol filter: `:XmapSymbols` window, `require("xmap").symbols` API, `symbol_filter` startup defaults, and the `keymaps.symbols` hotkey (default `<leader>ms`).
+- Cover every provider keyword plus comments and TODO-style markers with toggle groups.
 - Add Rust support (`fn`, methods in `impl`/`trait`, `struct`, `enum`, `union`, `trait`, `impl`, `mod`, `type`, `const`, `static`, `macro_rules!`).
 - Fix Lua Tree-sitter query on current grammars (no `local_function` node) so structural nodes load again.
 - Use Neovim's built-in Tree-sitter; `nvim-treesitter` is no longer required and the startup warning is gone.
