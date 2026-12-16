@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.3 - 2026-12-16
+
+- Run all headless tests in CI and make failing test scripts fail the build. The plugin's behavior is unchanged.
+
 ## 0.9.2 - 2026-12-16
 
 - Speed up minimap updates on large files by refreshing visible rows during cursor movement and waiting for a pause in typing before rebuilding the outline.
