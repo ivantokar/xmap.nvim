@@ -1,7 +1,7 @@
-.PHONY: test test-swift test-lua test-ts test-tsx test-c test-cpp test-rust test-follow test-placement test-symbols dev clean install-local
+.PHONY: test test-swift test-lua test-ts test-tsx test-c test-cpp test-rust test-follow test-placement test-symbols test-updates dev clean install-local
 
 # Manual smoke tests and local dev helpers. Targets named test-* open sample files with the
-# local checkout; test-follow/placement/symbols run headless checks from scripts/.
+# local checkout; test-follow/placement/symbols/updates run headless checks from scripts/.
 test:
 	nvim -u test_config.lua test.swift
 
@@ -34,6 +34,9 @@ test-placement:
 
 test-symbols:
 	nvim --headless -n -i NONE -u test_config.lua -c "lua dofile('scripts/qa_symbol_filter.lua')" -c "qa!"
+
+test-updates:
+	nvim --headless -n -i NONE -u test_config.lua -l scripts/qa_minimap_updates.lua
 
 dev:
 	nvim -c "set rtp+=." test.swift
