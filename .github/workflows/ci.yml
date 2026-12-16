@@ -33,8 +33,17 @@ jobs:
           nvim --version | head -n 5
           make --version | head -n 1
 
-      - name: Run headless regression test
+      - name: Run buffer follow test
         run: make test-follow
 
+      - name: Run placement test
+        run: make test-placement
+
+      - name: Run symbol filter test
+        run: make test-symbols
+
+      - name: Run minimap update test
+        run: make test-updates
+
       - name: Run multi-language headless smoke checks
-        run: nvim --headless -n -i NONE -u test_config.lua -c "lua dofile('scripts/qa_smoke_languages.lua')"
+        run: make test-smoke
