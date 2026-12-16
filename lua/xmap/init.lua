@@ -209,6 +209,6 @@ function M.diagnose()
   
   print("=== End Diagnostics ===")
 end
-M.version = "0.9.1"
+M.version = "0.9.2"
 
 return M
