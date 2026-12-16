@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Speed up minimap updates on large files by refreshing visible rows during cursor movement and waiting for a pause in typing before rebuilding the outline.
+
 ## 0.9.1 - 2026-12-05
 
 - Add release, license, Neovim, Lua, Tree-sitter and repository badges to the README.

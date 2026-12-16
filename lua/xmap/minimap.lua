@@ -60,53 +60,47 @@ local function build_relative_prefix_settings(opts)
 		vim.api.nvim_strwidth(indicators.current)
 	)
 
+	for direction, indicator in pairs(indicators) do
+		indicators[direction] = pad_right(indicator, indicator_width)
+	end
+
 	return {
 		number_width = number_width,
 		number_separator = number_separator,
 		separator = separator,
 		indicators = indicators,
-		indicator_width = indicator_width,
+		prefixes = {},
 	}
 end
 
 local function format_relative_prefix(source_line, current_line, settings)
-	local delta = source_line - current_line
-	local direction = "current"
-	if delta < 0 then
-		direction = "up"
-	elseif delta > 0 then
-		direction = "down"
+	local delta = math.max(-MAX_RELATIVE_DISTANCE, math.min(MAX_RELATIVE_DISTANCE, source_line - current_line))
+	local prefix = settings.prefixes[delta]
+	if not prefix then
+		local direction = delta < 0 and "up" or (delta > 0 and "down" or "current")
+		prefix = string.format("%" .. settings.number_width .. "d", math.abs(delta))
+			.. settings.number_separator
+			.. settings.indicators[direction]
+			.. settings.separator
+		settings.prefixes[delta] = prefix
 	end
-
-	local distance = math.abs(delta)
-	if distance > MAX_RELATIVE_DISTANCE then
-		distance = MAX_RELATIVE_DISTANCE
-	end
-
-	settings = settings or build_relative_prefix_settings(config.get())
-	local indicator = settings.indicators[direction] or ""
-	local prefix = string.format("%" .. settings.number_width .. "d", distance)
-		.. (settings.number_separator or "")
-		.. pad_right(indicator, settings.indicator_width)
-		.. settings.separator
-
-	return direction, prefix
+	return prefix
 end
+
 M.state = {
 	bufnr = nil,
 	winid = nil,
 	main_bufnr = nil,
 	main_winid = nil,
 	is_open = false,
-	last_update = 0,
 	update_timer = nil,
-	last_relative_update = 0,
-	relative_timer = nil,
 	line_mapping = {},
 	content_by_line = {},
 	entry_kinds = {},
 	entry_symbols = {},
-	structural_nodes = {},
+	structure_view = nil,
+	rendered_tick = nil,
+	painted_view = nil,
 	relative_prefix_settings = nil,
 	navigation_anchor_line = nil,
 	follow_scheduled = false,
@@ -160,7 +154,6 @@ local function get_relative_base_line(main_winid)
 	end
 	return M.state.navigation_anchor_line
 end
-M.ns_viewport = highlight.create_namespace("viewport")
 M.ns_cursor = highlight.create_namespace("cursor")
 M.ns_syntax = highlight.create_namespace("syntax")
 M.ns_structure = highlight.create_namespace("structure")
@@ -204,6 +197,7 @@ function M.create_window(bufnr, main_winid)
 	vim.wo[win].cursorline = false
 	vim.wo[win].wrap = false
 	vim.wo[win].signcolumn = "no"
+	vim.wo[win].foldenable = false
 	vim.wo[win].foldcolumn = "0"
 	vim.wo[win].winfixwidth = true
 	vim.wo[win].fillchars = "eob: "
@@ -311,15 +305,15 @@ function M.render_line(line, line_nr, current_line, all_lines, ctx)
 		return nil
 	end
 
-	local _, prefix = format_relative_prefix(line_nr, current_line, ctx.prefix_settings)
+	local prefix = format_relative_prefix(line_nr, current_line, ctx.prefix_settings)
 	return prefix .. content, content, entry_kind, entry_symbol
 end
 -- Render the whole source buffer into minimap lines.
--- OUTPUT (7 values): rendered, line_mapping, structural_nodes, prefix_settings,
+-- OUTPUT (6 values): rendered, line_mapping, prefix_settings,
 -- content_by_line, entry_kinds, entry_symbols. All lists are index-aligned by minimap row.
 function M.render_buffer(main_bufnr, main_winid, current_line_override)
 	if not vim.api.nvim_buf_is_valid(main_bufnr) then
-		return {}, {}, {}, {}, {}, {}
+		return {}, {}, nil, {}, {}, {}
 	end
 
 	local opts = config.get()
@@ -332,14 +326,10 @@ function M.render_buffer(main_bufnr, main_winid, current_line_override)
 	local entry_kinds = {}
 	local entry_symbols = {}
 	local line_mapping = {}
-	local structural_nodes = {}
 	local filetype = vim.bo[main_bufnr].filetype
 	local provider = lang.get(filetype)
 	if not provider then
-		return {}, {}, {}, {}, {}, {}, {}
-	end
-	if config.is_treesitter_enabled(filetype) then
-		structural_nodes = treesitter.get_structural_nodes(main_bufnr, filetype)
+		return {}, {}, nil, {}, {}, {}
 	end
 	local enabled_symbol_keywords = symbols.get_enabled_keyword_set(
 		opts,
@@ -360,38 +350,18 @@ function M.render_buffer(main_bufnr, main_winid, current_line_override)
 			table.insert(rendered, rendered_line)
 			table.insert(content_by_line, content or "")
 			table.insert(entry_kinds, entry_kind or "symbol")
-			table.insert(entry_symbols, entry_symbol)
 			table.insert(line_mapping, i)
+			entry_symbols[#line_mapping] = entry_symbol
 		end
 	end
 
-	return rendered, line_mapping, structural_nodes, prefix_settings, content_by_line, entry_kinds, entry_symbols
+	return rendered, line_mapping, prefix_settings, content_by_line, entry_kinds, entry_symbols
 end
-function M.apply_relative_number_highlighting(minimap_bufnr, main_bufnr, main_winid, current_line_override)
-	-- Repaint only prefix/comment/entity highlights on existing rendered lines.
-	--
-	-- Use cached `content_by_line` instead of reparsing source text.
-	if not vim.api.nvim_buf_is_valid(minimap_bufnr) or not vim.api.nvim_buf_is_valid(main_bufnr) then
-		return
-	end
-
+local function apply_entry_highlights(minimap_bufnr, main_bufnr, current_line, first, lines)
 	local opts = config.get()
-	local prefix_settings = M.state.relative_prefix_settings or build_relative_prefix_settings(opts)
-	local number_width = prefix_settings.number_width or 3
-	local number_sep_len = #(prefix_settings.number_separator or "")
-	local number_end = number_width + number_sep_len
+	local prefix_settings = M.state.relative_prefix_settings
+	local number_end = prefix_settings.number_width + #prefix_settings.number_separator
 	local indicator_start = number_end
-	local indicator_width = prefix_settings.indicator_width or 0
-	local indicator_fields = {
-		up = pad_right((prefix_settings.indicators and prefix_settings.indicators.up) or "↑", indicator_width),
-		down = pad_right((prefix_settings.indicators and prefix_settings.indicators.down) or "↓", indicator_width),
-		current = pad_right((prefix_settings.indicators and prefix_settings.indicators.current) or "·", indicator_width),
-	}
-	local indicator_field_lens = {
-		up = #indicator_fields.up,
-		down = #indicator_fields.down,
-		current = #indicator_fields.current,
-	}
 
 	local filetype = vim.bo[main_bufnr].filetype
 	local provider = lang.get(filetype)
@@ -403,11 +373,8 @@ function M.apply_relative_number_highlighting(minimap_bufnr, main_bufnr, main_wi
 			provider.default_highlight_keywords or provider.default_symbol_keywords or {}
 		) or {}
 	end
-	highlight.clear(minimap_bufnr, M.ns_syntax)
-	local current_line = current_line_override or navigation.get_main_cursor_line(main_winid)
-	local minimap_lines = vim.api.nvim_buf_get_lines(minimap_bufnr, 0, -1, false)
-	for minimap_line_nr = 1, #minimap_lines do
-		local line_text = minimap_lines[minimap_line_nr]
+	for offset, line_text in ipairs(lines) do
+		local minimap_line_nr = first + offset - 1
 		local source_line_nr = M.state.line_mapping[minimap_line_nr]
 		if not source_line_nr then
 			goto continue
@@ -426,7 +393,7 @@ function M.apply_relative_number_highlighting(minimap_bufnr, main_bufnr, main_wi
 			hl_group = "XmapRelativeDown"
 		end
 
-		local indicator_end = indicator_start + (indicator_field_lens[direction] or 0)
+		local indicator_end = indicator_start + #prefix_settings.indicators[direction]
 		highlight.apply(minimap_bufnr, M.ns_syntax, hl_group, minimap_line_nr - 1, indicator_start, indicator_end)
 		if line_text:match("⚑ MARK:") then
 			local icon_pos = line_text:find("⚑")
@@ -531,7 +498,7 @@ function M.apply_relative_number_highlighting(minimap_bufnr, main_bufnr, main_wi
 			if filetype == "markdown" and entry_symbol and entry_symbol.keyword then
 				local heading_hl = MARKDOWN_HEADING_HIGHLIGHTS[entry_symbol.keyword]
 				if heading_hl then
-					local _, prefix = format_relative_prefix(source_line_nr, current_line, prefix_settings)
+					local prefix = format_relative_prefix(source_line_nr, current_line, prefix_settings)
 					local icon = entry_symbol.icon or ""
 					local text_start = #prefix
 					if icon ~= "" then
@@ -608,53 +575,100 @@ function M.apply_relative_number_highlighting(minimap_bufnr, main_bufnr, main_wi
 		::continue::
 	end
 end
-function M.apply_syntax_highlighting(minimap_bufnr, main_bufnr, structural_nodes, current_line_override, prefix_settings_override)
-	-- Apply structural highlights on top of rendered entries.
-	if not vim.api.nvim_buf_is_valid(minimap_bufnr) or not vim.api.nvim_buf_is_valid(main_bufnr) then
-		return
+local function visible_structure(first, last, filetype)
+	local view = M.state.structure_view
+	if view and view.first == first and view.last == last then
+		return view.by_source
 	end
 
-	local opts = config.get()
-	local filetype = vim.bo[main_bufnr].filetype
-
-	if not opts.treesitter.highlight_scopes or not config.is_treesitter_enabled(filetype) then
-		return
+	local source = M.state.main_bufnr
+	if vim.api.nvim_buf_get_changedtick(source) ~= M.state.rendered_tick then
+		-- Keep using the previous highlights while a full render is pending.
+		return view and view.by_source or {}
+	end
+	if not config.get().treesitter.highlight_scopes or not config.is_treesitter_enabled(filetype) then
+		return {}
 	end
 
-	local current_line = current_line_override
-	if not current_line then
-		if M.state.main_winid and vim.api.nvim_win_is_valid(M.state.main_winid) then
-			current_line = get_relative_base_line(M.state.main_winid)
-		else
-			current_line = 1
-		end
-	end
-
-	local prefix_settings = prefix_settings_override
-		or M.state.relative_prefix_settings
-		or build_relative_prefix_settings(opts)
-	highlight.clear(minimap_bufnr, M.ns_structure)
-	local line_lookup = {}
-	for minimap_line, source_line in ipairs(M.state.line_mapping or {}) do
-		line_lookup[source_line] = minimap_line
-	end
-	local nodes = structural_nodes or treesitter.get_structural_nodes(main_bufnr, filetype)
-	for _, node in ipairs(nodes) do
-		local hl_group = treesitter.get_highlight_for_type(node.type)
+	local by_source = {}
+	local start_row = M.state.line_mapping[first] - 1
+	local stop_row = M.state.line_mapping[last]
+	for _, node in ipairs(treesitter.get_structural_nodes(source, filetype, start_row, stop_row)) do
 		local source_line = node.start_line + 1
-		local minimap_line = line_lookup[source_line]
-		if minimap_line then
-			if filetype == "markdown" then
-				local entry_symbol = M.state.entry_symbols and M.state.entry_symbols[minimap_line]
-				if entry_symbol and entry_symbol.keyword and entry_symbol.keyword:match("^H[1-6]$") then
-					goto continue_node
-				end
-			end
-			local _, prefix = format_relative_prefix(source_line, current_line, prefix_settings)
-			highlight.apply(minimap_bufnr, M.ns_structure, hl_group, minimap_line - 1, #prefix, -1)
-		end
-		::continue_node::
+		local groups = by_source[source_line] or {}
+		groups[#groups + 1] = treesitter.get_highlight_for_type(node.type)
+		by_source[source_line] = groups
 	end
+	M.state.structure_view = { first = first, last = last, by_source = by_source }
+	return by_source
+end
+
+local function clear_painted_view()
+	local view = M.state.painted_view
+	if view then
+		highlight.clear(M.state.bufnr, M.ns_syntax, view.first - 1, view.last)
+		highlight.clear(M.state.bufnr, M.ns_structure, view.first - 1, view.last)
+		M.state.painted_view = nil
+	end
+end
+
+local function paint_view(current_line)
+	local winid, bufnr = M.state.winid, M.state.bufnr
+	if not winid or not vim.api.nvim_win_is_valid(winid) then
+		return
+	end
+
+	-- The minimap has no wrapping or folds, so one screen row holds one entry.
+	local first = vim.fn.line("w0", winid)
+	local last = math.min(first + vim.api.nvim_win_get_height(winid) - 1, #M.state.line_mapping)
+	local view = M.state.painted_view
+	if view and view.first == first and view.last == last and view.current_line == current_line then
+		return
+	end
+	clear_painted_view()
+	if first < 1 or last < first then
+		return
+	end
+
+	local settings = M.state.relative_prefix_settings
+	local lines = vim.api.nvim_buf_get_lines(bufnr, first - 1, last, false)
+	local modifiable = false
+	for offset, old_line in ipairs(lines) do
+		local row = first + offset - 1
+		local prefix = format_relative_prefix(M.state.line_mapping[row], current_line, settings)
+		local content = M.state.content_by_line[row]
+		local new_line = prefix .. content
+		if new_line ~= old_line then
+			if not modifiable then
+				vim.bo[bufnr].modifiable = true
+				modifiable = true
+			end
+			-- Replace only the prefix so the viewport stays anchored to the same rows.
+			vim.api.nvim_buf_set_text(bufnr, row - 1, 0, row - 1, #old_line - #content, { prefix })
+			lines[offset] = new_line
+		end
+	end
+	if modifiable then
+		vim.bo[bufnr].modifiable = false
+	end
+
+	local filetype = vim.bo[M.state.main_bufnr].filetype
+	local structure = visible_structure(first, last, filetype)
+	for row = first, last do
+		local source_line = M.state.line_mapping[row]
+		local groups = structure[source_line]
+		local symbol = M.state.entry_symbols[row]
+		local is_heading = filetype == "markdown" and symbol and symbol.keyword:match("^H[1-6]$")
+		if groups and not is_heading then
+			local first_col = #lines[row - first + 1] - #M.state.content_by_line[row]
+			for _, group in ipairs(groups) do
+				highlight.apply(bufnr, M.ns_structure, group, row - 1, first_col, -1)
+			end
+		end
+	end
+
+	apply_entry_highlights(bufnr, M.state.main_bufnr, current_line, first, lines)
+	M.state.painted_view = { first = first, last = last, current_line = current_line }
 end
 
 function M.highlight_cursor_line(minimap_bufnr, minimap_line)
@@ -692,69 +706,28 @@ function M.update_relative_only()
 	end
 
 	local current_line = get_relative_base_line(main_winid)
-	local prefix_settings = M.state.relative_prefix_settings or build_relative_prefix_settings(config.get())
-	local existing_lines = vim.api.nvim_buf_get_lines(M.state.bufnr, 0, -1, false)
-
-	local updated = {}
-	local changed = false
-	local content_by_line = M.state.content_by_line or {}
-
-	for minimap_line, line_text in ipairs(existing_lines) do
-		local source_line = M.state.line_mapping[minimap_line]
-		local content = content_by_line[minimap_line]
-		if source_line and type(content) == "string" then
-			local _, prefix = format_relative_prefix(source_line, current_line, prefix_settings)
-			local new_text = prefix .. content
-			updated[minimap_line] = new_text
-			if new_text ~= line_text then
-				changed = true
-			end
-		else
-			updated[minimap_line] = line_text
-		end
-	end
-
-	if changed then
-		vim.bo[M.state.bufnr].modifiable = true
-		vim.api.nvim_buf_set_lines(M.state.bufnr, 0, -1, false, updated)
-		vim.bo[M.state.bufnr].modifiable = false
-	end
-	highlight.clear(M.state.bufnr, M.ns_viewport)
-	highlight.clear(M.state.bufnr, M.ns_cursor)
-	M.apply_syntax_highlighting(M.state.bufnr, M.state.main_bufnr, M.state.structural_nodes, current_line, prefix_settings)
-	M.apply_relative_number_highlighting(M.state.bufnr, M.state.main_bufnr, main_winid, current_line)
-
 	if M.state.winid and vim.api.nvim_win_is_valid(M.state.winid) then
-		local is_minimap_focused = vim.api.nvim_get_current_win() == M.state.winid
-		if not is_minimap_focused then
+		if vim.api.nvim_get_current_win() ~= M.state.winid then
 			navigation.update_minimap_cursor(M.state.winid, current_line, M.state.line_mapping)
 		end
-		local minimap_line = vim.api.nvim_win_get_cursor(M.state.winid)[1]
-		M.highlight_cursor_line(M.state.bufnr, minimap_line)
+		paint_view(current_line)
+		M.highlight_cursor_line(M.state.bufnr, vim.api.nvim_win_get_cursor(M.state.winid)[1])
 	end
-
-	M.state.last_relative_update = uv.now()
 end
 
-function M.throttled_relative_update()
-	local opts = config.get()
-	local now = uv.now()
-
-	if now - (M.state.last_relative_update or 0) < (opts.render.throttle_ms or 0) then
-		if M.state.relative_timer then
-			M.state.relative_timer:stop()
-		end
-		M.state.relative_timer = vim.defer_fn(function()
-			M.update_relative_only()
-		end, opts.render.throttle_ms)
-		return
+local function cancel_edit_timer()
+	local timer = M.state.update_timer
+	if timer then
+		timer:stop()
+		timer:close()
+		M.state.update_timer = nil
 	end
-
-	M.update_relative_only()
 end
+
 -- Full re-render (content + highlights + cursor). Use for text changes; cursor-only moves go
 -- through `update_relative_only` to stay cheap.
 function M.update()
+	cancel_edit_timer()
 	if not M.state.is_open or not M.state.bufnr or not M.state.main_bufnr then
 		return
 	end
@@ -769,53 +742,46 @@ function M.update()
 		M.follow_current_target()
 		return
 	end
+	clear_painted_view()
 	local current_line = get_relative_base_line(main_winid)
-	local rendered_lines, line_mapping, structural_nodes, prefix_settings, content_by_line, entry_kinds, entry_symbols =
+	local rendered_lines, line_mapping, prefix_settings, content_by_line, entry_kinds, entry_symbols =
 		M.render_buffer(M.state.main_bufnr, main_winid, current_line)
 	M.state.line_mapping = line_mapping
 	M.state.content_by_line = content_by_line or {}
 	M.state.entry_kinds = entry_kinds or {}
 	M.state.entry_symbols = entry_symbols or {}
-	M.state.structural_nodes = structural_nodes or {}
+	M.state.structure_view = nil
+	M.state.rendered_tick = vim.api.nvim_buf_get_changedtick(M.state.main_bufnr)
 	if prefix_settings then
 		M.state.relative_prefix_settings = prefix_settings
 	end
 	vim.bo[M.state.bufnr].modifiable = true
 	vim.api.nvim_buf_set_lines(M.state.bufnr, 0, -1, false, rendered_lines)
 	vim.bo[M.state.bufnr].modifiable = false
-	highlight.clear(M.state.bufnr, M.ns_viewport)
 	highlight.clear(M.state.bufnr, M.ns_cursor)
-	M.apply_syntax_highlighting(M.state.bufnr, M.state.main_bufnr, structural_nodes, current_line, prefix_settings)
-	M.apply_relative_number_highlighting(M.state.bufnr, M.state.main_bufnr, main_winid, current_line)
 	local main_line = navigation.get_main_cursor_line(main_winid)
 	if M.state.winid and vim.api.nvim_win_is_valid(M.state.winid) then
 		local is_minimap_focused = vim.api.nvim_get_current_win() == M.state.winid
 		if not is_minimap_focused then
 			navigation.update_minimap_cursor(M.state.winid, main_line, M.state.line_mapping)
 		end
+		paint_view(current_line)
 		local minimap_line = vim.api.nvim_win_get_cursor(M.state.winid)[1]
 		M.highlight_cursor_line(M.state.bufnr, minimap_line)
 	end
-
-	M.state.last_update = uv.now()
 end
-function M.throttled_update()
-	local opts = config.get()
-	local now = uv.now()
-	if now - M.state.last_update < opts.render.throttle_ms then
-		if M.state.update_timer then
-			M.state.update_timer:stop()
-		end
-
-		M.state.update_timer = vim.defer_fn(function()
+local function debounce_edit()
+	-- Keep full renders out of TextChangedI and coalesce a burst of edits.
+	cancel_edit_timer()
+	local timer = assert(uv.new_timer())
+	M.state.update_timer = timer
+	timer:start(config.get().render.throttle_ms, 0, vim.schedule_wrap(function()
+		if M.state.update_timer == timer then
 			M.update()
-		end, opts.render.throttle_ms)
-
-		return
-	end
-
-	M.update()
+		end
+	end))
 end
+
 local function is_beside(minimap_winid, main_winid)
 	-- Detect whether the minimap is directly adjacent to its source window on the configured side.
 	local opts = config.get()
@@ -910,7 +876,7 @@ function M._follow_current_target()
 			M.setup_autocommands()
 			M.update()
 		else
-			M.throttled_relative_update()
+			M.update_relative_only()
 		end
 	end
 
@@ -1003,14 +969,7 @@ function M.close()
 
 	local minimap_bufnr = M.state.bufnr
 	local minimap_winid = M.state.winid
-	if M.state.update_timer then
-		M.state.update_timer:stop()
-		M.state.update_timer = nil
-	end
-	if M.state.relative_timer then
-		M.state.relative_timer:stop()
-		M.state.relative_timer = nil
-	end
+	cancel_edit_timer()
 	pcall(vim.api.nvim_del_augroup_by_name, "XmapUpdate")
 	if minimap_winid and vim.api.nvim_win_is_valid(minimap_winid) then
 		local tabpage = vim.api.nvim_win_get_tabpage(minimap_winid)
@@ -1064,7 +1023,9 @@ function M.close()
 	M.state.content_by_line = {}
 	M.state.entry_kinds = {}
 	M.state.entry_symbols = {}
-	M.state.structural_nodes = {}
+	M.state.structure_view = nil
+	M.state.rendered_tick = nil
+	M.state.painted_view = nil
 	M.state.relative_prefix_settings = nil
 	M.state.navigation_anchor_line = nil
 	M.state.follow_scheduled = false
@@ -1091,12 +1052,12 @@ function M.setup_autocommands()
 			M.state.main_winid = current_winid
 		end
 	end
-	vim.api.nvim_create_autocmd({ "TextChanged", "TextChangedI" }, {
+	vim.api.nvim_create_autocmd({ "TextChanged", "TextChangedI", "TextChangedP" }, {
 		group = augroup,
 		buffer = M.state.main_bufnr,
 		callback = function()
 			sync_main_window_from_event()
-			M.throttled_update()
+			debounce_edit()
 		end,
 	})
 	vim.api.nvim_create_autocmd("CursorMoved", {
@@ -1104,18 +1065,24 @@ function M.setup_autocommands()
 		buffer = M.state.main_bufnr,
 		callback = function()
 			sync_main_window_from_event()
-			if
-				M.state.bufnr
-				and vim.api.nvim_buf_is_valid(M.state.bufnr)
-				and M.state.line_mapping
-				and #M.state.line_mapping > 0
-			then
-				M.throttled_relative_update()
-				return
-			end
-			M.throttled_update()
+			M.update_relative_only()
 		end,
 	})
+	vim.api.nvim_create_autocmd("WinScrolled", {
+		group = augroup,
+		callback = function(event)
+			local win = tostring(M.state.winid)
+			if M.state.relative_prefix_settings and (event.match == win or vim.v.event[win]) then
+				local main_winid = resolve_main_winid()
+				if main_winid then
+					paint_view(get_relative_base_line(main_winid))
+					local row = vim.api.nvim_win_get_cursor(M.state.winid)[1]
+					M.highlight_cursor_line(M.state.bufnr, row)
+				end
+			end
+		end,
+	})
+
 	vim.api.nvim_create_autocmd({ "BufWinEnter", "WinEnter" }, {
 		group = augroup,
 		buffer = M.state.bufnr,

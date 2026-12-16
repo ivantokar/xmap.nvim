@@ -124,14 +124,10 @@ function M.get_tree(bufnr)
 end
 -- Returns { type, start_line, end_line, ... node }[] sorted by start line, or {} when no
 -- parser/query.
+-- Optional zero-based row bounds limit how much of the tree the capture query scans.
 -- `type` is the capture name from the provider query ("function" | "class" | "variable" ...).
-function M.get_structural_nodes(bufnr, filetype)
+function M.get_structural_nodes(bufnr, filetype, start_row, stop_row)
   if not M.available then
-    return {}
-  end
-
-  local parser = M.get_parser(bufnr)
-  if not parser then
     return {}
   end
 
@@ -152,7 +148,7 @@ function M.get_structural_nodes(bufnr, filetype)
 
   local nodes = {}
   local root = tree:root()
-  for id, node in query:iter_captures(root, bufnr, 0, -1) do
+  for id, node in query:iter_captures(root, bufnr, start_row or 0, stop_row or -1) do
     local capture_name = query.captures[id]
     local start_row, start_col, end_row, end_col = node:range()
     table.insert(nodes, {

@@ -197,7 +197,7 @@ require("xmap").setup({
       },
     },
     max_line_length = 40,   -- Characters per minimap entry (incl. prefix)
-    throttle_ms = 100,      -- Update throttle (milliseconds)
+    throttle_ms = 100,      -- Delay after the last edit before refreshing (milliseconds)
   },
 
   -- Navigation settings
@@ -394,7 +394,7 @@ For very large files (10,000+ lines), consider:
 ```lua
 require("xmap").setup({
   render = {
-    throttle_ms = 200,  -- Increase throttle
+    throttle_ms = 200,  -- Wait longer for an editing pause
   },
   treesitter = {
     highlight_scopes = false,  -- Disable structural highlighting
