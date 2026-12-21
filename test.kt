@@ -42,6 +42,7 @@ open class Service(private val name: String) : Shape {
         fun create(): Service = Service("x")
     }
 
+    // MARK: - Shape
     override fun area(): Double {
         // A function nested in another function is a plain function, not a method.
         fun helper(x: Int): Int {
@@ -51,6 +52,7 @@ open class Service(private val name: String) : Shape {
         val value = object : Runnable {
             override fun run() {}
         }
+        // FIXME: the helper result is truncated for large inputs
         return helper(2).toDouble()
     }
 

@@ -19,6 +19,8 @@ dependencies {
 }
 
 // TODO: publish to a private repository
+// MARK: - Tasks
+// FIXME: the stage task should depend on the build
 // Groovy tasks can be declared with `task name`, `task('name')` or tasks.register.
 task hello {
     doLast { println 'hello' }

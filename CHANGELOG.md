@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Recognize `MARK:` comments as markers in Java, Kotlin and Groovy, matching Swift and TypeScript.
+
 ## 0.10.0 - 2026-12-21
 
 - Add Java support (`class`, `interface`, `enum`, `record`, `@interface`, methods and constructors).

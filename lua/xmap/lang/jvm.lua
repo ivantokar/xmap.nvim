@@ -10,8 +10,29 @@ local c = require("xmap.lang.c")
 local M = {}
 
 M.is_comment_line = c.is_comment_line
-M.extract_comment = c.extract_comment
-M.render_comment = c.render_comment
+
+-- The C comment parser knows TODO, FIXME, NOTE, WARNING, BUG and HACK. `// MARK: - Section` is
+-- common in Kotlin and Java code that also targets Apple platforms, so it is recognized here the
+-- same way the Swift provider does it.
+function M.extract_comment(line)
+	local text, marker, flag, raw_text = c.extract_comment(line)
+	if text and not marker and text:match("^MARK:") then
+		text = text:gsub("^MARK:%s*%-?%s*", "")
+		return text, "MARK", flag, raw_text
+	end
+	return text, marker, flag, raw_text
+end
+
+function M.render_comment(line)
+	local text, marker = M.extract_comment(line)
+	if marker then
+		return { kind = "marker", marker = marker, text = text or "" }
+	end
+	if text then
+		return { kind = "comment", marker = nil, text = text }
+	end
+	return nil
+end
 
 local function ltrim(text)
 	return (text:gsub("^%s+", ""))

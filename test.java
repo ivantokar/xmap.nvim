@@ -42,6 +42,7 @@ public enum Color {
 public abstract class Service<T extends Comparable<T>> {
     private final Map<String, List<T>> cache = new java.util.HashMap<>();
 
+    // MARK: - Construction
     public Service() {
         super();
     }
@@ -52,6 +53,7 @@ public abstract class Service<T extends Comparable<T>> {
             List<T> input,
             int limit) throws Exception {
         // Control flow must never be reported as a method.
+        // FIXME: limit is not validated against the cache size
         if (input.isEmpty()) {
             return null;
         } else if (limit > 0) {

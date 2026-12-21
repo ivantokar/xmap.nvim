@@ -18,6 +18,8 @@ dependencies {
 }
 
 // TODO: publish to a private repository
+// MARK: - Tasks
+// FIXME: the stage task should depend on the build
 // Task declarations show up as tasks, in any of the registration styles below.
 tasks.register("hello") {
     doLast { println("hello") }

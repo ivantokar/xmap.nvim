@@ -120,6 +120,29 @@ local cases = {
 	},
 }
 
+-- Every sample carries TODO, FIXME and MARK comments, and each must come out as a marker.
+local function markers(path, filetype)
+	local provider = require("xmap.lang").get(filetype)
+	local found = {}
+	for _, raw in ipairs(vim.fn.readfile(path)) do
+		local trimmed = vim.trim(raw)
+		if provider.is_comment_line(trimmed) then
+			local entry = provider.render_comment(raw)
+			if entry and entry.kind == "marker" then
+				found[entry.marker] = true
+			end
+		end
+	end
+	return found
+end
+
+for _, case in ipairs(cases) do
+	local found = markers(case.path, case.filetype)
+	for _, name in ipairs({ "TODO", "FIXME", "MARK" }) do
+		assert_true(found[name], case.path .. " should render a " .. name .. " marker")
+	end
+end
+
 for _, case in ipairs(cases) do
 	local got = outline(case.path, case.filetype)
 	local ok = #got == #case.expected
