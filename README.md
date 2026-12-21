@@ -31,7 +31,7 @@ An **Xcode-style minimap** for Neovim with full **keyboard navigation** and **Tr
 - **Colorscheme Aware**: Uses highlight groups - no hard-coded colors
 - **Performance Optimized**: Throttled updates and efficient rendering
 - **Fully Configurable**: Customize every aspect to fit your workflow
-- **Swift + TypeScript + Lua + Rust + Markdown + C/C++**: Bundled providers with a pluggable language architecture
+- **Swift + TypeScript + Lua + Rust + Java + Kotlin + Groovy/Gradle + Markdown + C/C++**: Bundled providers with a pluggable language architecture
 - **Symbol Filter**: `:XmapSymbols` (`<leader>ms`) toggles functions, classes, comments, TODO markers and more for the current session, without touching your config
 - **Compact Display**: Smaller font with icons for better space utilization
 
@@ -104,7 +104,7 @@ require("xmap").setup({
   auto_open = false,       -- Auto-open for supported filetypes
 
   -- Supported filetypes
-  filetypes = { "swift", "typescript", "typescriptreact", "lua", "markdown", "c", "cpp", "h", "hpp", "rust" },
+  filetypes = { "swift", "typescript", "typescriptreact", "lua", "markdown", "c", "cpp", "h", "hpp", "rust", "java", "kotlin", "groovy" },
 
   -- Filetypes to exclude
   exclude_filetypes = {
@@ -125,7 +125,7 @@ require("xmap").setup({
   treesitter = {
     enable = true,                    -- Enable Tree-sitter
     highlight_scopes = true,          -- Highlight functions/classes
-    languages = { "swift", "typescript", "typescriptreact", "lua", "markdown", "c", "cpp", "h", "hpp", "rust" },
+    languages = { "swift", "typescript", "typescriptreact", "lua", "markdown", "c", "cpp", "h", "hpp", "rust", "java", "kotlin", "groovy" },
   },
 
   -- Symbol filtering per language (keyed by filetype)
@@ -167,6 +167,21 @@ require("xmap").setup({
     },
     rust = {
       keywords = {},          -- When empty, uses Rust defaults (fn, struct, enum, trait, impl, ...)
+      exclude = {},
+      highlight_keywords = {},
+    },
+    java = {
+      keywords = {},          -- When empty, uses Java defaults (class, interface, enum, record, method, ...)
+      exclude = {},
+      highlight_keywords = {},
+    },
+    kotlin = {
+      keywords = {},          -- When empty, uses Kotlin defaults (also Gradle Kotlin DSL: task, block)
+      exclude = {},
+      highlight_keywords = {},
+    },
+    groovy = {
+      keywords = {},          -- When empty, uses Groovy defaults (also Gradle: task, block)
       exclude = {},
       highlight_keywords = {},
     },
@@ -285,7 +300,9 @@ xmap.nvim uses Tree-sitter to provide structural awareness and highlighting. Thi
 
 ### Supported Languages
 
-Bundled: **Swift**, **TypeScript**, **TypeScriptReact**, **Lua**, **Rust**, **Markdown**, **C/C++** (including header aliases `h`/`hpp`).
+Bundled: **Swift**, **TypeScript**, **TypeScriptReact**, **Lua**, **Rust**, **Java**, **Kotlin**, **Groovy**, **Markdown**, **C/C++** (including header aliases `h`/`hpp`).
+
+Gradle build scripts are covered through their filetypes: `build.gradle` / `settings.gradle` are `groovy`, and `build.gradle.kts` / `settings.gradle.kts` are `kotlin`. Both show tasks (`tasks.register`, `task name`) and top-level blocks (`plugins {`, `dependencies {`).
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the pieces fit together. To add another language later, add a provider module at `lua/xmap/lang/<filetype>.lua` and include the filetype in `filetypes` (and `treesitter.languages` if you want Tree-sitter highlighting).
 
@@ -294,7 +311,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the pieces fit together
 Tree-sitter integration is enabled by default. Make sure you have the parsers installed:
 
 ```vim
-:TSInstall swift typescript tsx lua c cpp rust
+:TSInstall swift typescript tsx lua c cpp rust java kotlin
 ```
 
 To disable Tree-sitter features:
