@@ -19,11 +19,9 @@
 An **Xcode-style minimap** for Neovim with full **keyboard navigation** and **Tree-sitter integration**. Navigate your code with a visual overview that respects your colorscheme.
 
 <p align="center">
-<img src="./xmap-demo.gif" alt="xmap.nvim demo" width="100%">
-</p>
-
-<p align="center">
-<a href="https://github.com/ivantokar/xmap.nvim/releases/download/v0.10.1/xmap-demo.mp4">Watch the full demo video (68 s)</a>
+<video src="./xmap-demo.mp4" poster="./xmap-logo.png" controls muted loop playsinline width="100%">
+  <a href="./xmap-demo.mp4">Watch the demo video (68 s)</a>
+</video>
 </p>
 
 ## Features
