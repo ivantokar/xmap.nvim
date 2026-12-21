@@ -1,3 +1,7 @@
+// Sample Gradle Groovy script for xmap.nvim (filetype groovy).
+// Open it with `nvim -u test_config.lua build.gradle` to see tasks and blocks.
+
+// Top-level blocks are listed so the structure of the script is visible at a glance.
 plugins {
     id 'java'
     id 'application'
@@ -7,6 +11,7 @@ repositories {
     mavenCentral()
 }
 
+// Dependency lines look like method calls but must not be listed as methods.
 dependencies {
     implementation project(':core')
     implementation 'org.slf4j:slf4j-api:2.0.0'
@@ -14,6 +19,7 @@ dependencies {
 }
 
 // TODO: publish to a private repository
+// Groovy tasks can be declared with `task name`, `task('name')` or tasks.register.
 task hello {
     doLast { println 'hello' }
 }
@@ -26,10 +32,12 @@ tasks.register('stage', Copy) {
     from 'src'
 }
 
+// Script-level functions are plain functions.
 def version() {
     return '1.0'
 }
 
+// Inside a class the same shapes are methods.
 class Release {
     String tag
 
@@ -42,6 +50,7 @@ class Release {
     }
 }
 
+// Traits are listed with the trait keyword.
 trait Named {
     String name() { 'x' }
 }
