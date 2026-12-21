@@ -311,7 +311,7 @@ xmap.nvim uses Tree-sitter to provide structural awareness and highlighting. Thi
 | --- | --- | --- |
 | Swift | `swift` | `func`, `init`, `deinit`, `class`, `struct`, `enum`, `protocol`, `extension`, `MARK:` |
 | TypeScript / React | `typescript`, `typescriptreact` | functions, arrow functions, classes, interfaces, types, enums, namespaces, React hooks |
-| Lua | `lua` | functions, methods, module tables |
+| Lua | `lua` | functions and methods |
 | Rust | `rust` | `fn`, methods in `impl`/`trait`, `struct`, `enum`, `union`, `trait`, `impl`, `mod`, `type`, `const`, `static`, `macro_rules!` |
 | Java | `java` | `class`, `interface`, `@interface`, `enum`, `record`, methods, constructors |
 | Kotlin | `kotlin` | `class` (data, sealed, enum, `fun interface`), `object`, `companion object`, `typealias`, functions, methods |
@@ -319,7 +319,7 @@ xmap.nvim uses Tree-sitter to provide structural awareness and highlighting. Thi
 | C / C++ | `c`, `cpp`, `h`, `hpp` | functions, `struct`, `union`, `enum`, `typedef`, `#define`, classes, namespaces |
 | Markdown | `markdown` | headings, code blocks, images, links |
 
-Every provider also shows `//`, `--` or `<!-- -->` comments and `TODO:`, `FIXME:`, `NOTE:`, `BUG:`, `HACK:`, `WARNING:` markers (plus `MARK:` in Swift, TypeScript, Java, Kotlin and Groovy).
+Providers also show line and block comments and `TODO:`, `FIXME:`, `NOTE:`, `BUG:`, `HACK:`, `WARNING:` markers (plus `MARK:` in Swift, TypeScript, Java, Kotlin and Groovy).
 
 ### Gradle
 
