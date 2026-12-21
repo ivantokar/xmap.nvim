@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.10.0 - 2026-12-21
 
 - Add Java support (`class`, `interface`, `enum`, `record`, `@interface`, methods and constructors).
 - Add Kotlin support (`class`, `interface`, `enum class`, `object`, `typealias`, functions and methods).
