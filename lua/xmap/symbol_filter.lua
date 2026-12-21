@@ -11,14 +11,14 @@ local M = {}
 
 -- Ordered semantic groups shown in the UI, with the provider keywords each one covers.
 M.groups = {
-	{ id = "functions", label = "Functions", keywords = { "function", "func", "fn", "init", "deinit", "subscript" } },
+	{ id = "functions", label = "Functions", keywords = { "function", "func", "fn", "init", "deinit", "subscript", "task" } },
 	{ id = "methods", label = "Methods", keywords = { "method" } },
-	{ id = "classes", label = "Classes", keywords = { "class", "actor", "extension", "impl" } },
+	{ id = "classes", label = "Classes", keywords = { "class", "actor", "extension", "impl", "object", "record" } },
 	{ id = "structs", label = "Structs / Unions", keywords = { "struct", "union" } },
 	{ id = "enums", label = "Enums", keywords = { "enum" } },
 	{ id = "interfaces", label = "Interfaces / Protocols / Traits", keywords = { "interface", "protocol", "trait" } },
 	{ id = "aliases", label = "Type aliases", keywords = { "type", "typealias", "typedef", "using" } },
-	{ id = "namespaces", label = "Namespaces / Modules", keywords = { "namespace", "module", "mod" } },
+	{ id = "namespaces", label = "Namespaces / Modules", keywords = { "namespace", "module", "mod", "block" } },
 	{ id = "variables", label = "Variables / Constants", keywords = { "var", "let", "const", "static", "local" } },
 	{ id = "properties", label = "Properties / Fields", keywords = { "property", "field" } },
 	{ id = "macros", label = "Macros / Defines", keywords = { "define", "macro" } },

@@ -42,6 +42,9 @@ jobs:
       - name: Run symbol filter test
         run: make test-symbols
 
+      - name: Run JVM provider test
+        run: make test-jvm
+
       - name: Run minimap update test
         run: make test-updates
 

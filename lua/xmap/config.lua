@@ -8,7 +8,7 @@
 local M = {}
 
 -- Keep bundled provider filetypes in one place.
-local DEFAULT_FILETYPES = { "swift", "typescript", "typescriptreact", "lua", "markdown", "c", "cpp", "h", "hpp", "rust" }
+local DEFAULT_FILETYPES = { "swift", "typescript", "typescriptreact", "lua", "markdown", "c", "cpp", "h", "hpp", "rust", "java", "kotlin", "groovy" }
 
 local function get_default_filetypes()
 	return vim.deepcopy(DEFAULT_FILETYPES)
@@ -68,6 +68,21 @@ M.defaults = {
 			highlight_keywords = {},
 		},
 		rust = {
+			keywords = {},
+			exclude = {},
+			highlight_keywords = {},
+		},
+		java = {
+			keywords = {},
+			exclude = {},
+			highlight_keywords = {},
+		},
+		kotlin = {
+			keywords = {},
+			exclude = {},
+			highlight_keywords = {},
+		},
+		groovy = {
 			keywords = {},
 			exclude = {},
 			highlight_keywords = {},

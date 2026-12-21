@@ -1,0 +1,47 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation project(':core')
+    implementation 'org.slf4j:slf4j-api:2.0.0'
+    testImplementation platform("org.junit:junit-bom:5.10.0")
+}
+
+// TODO: publish to a private repository
+task hello {
+    doLast { println 'hello' }
+}
+
+task('legacy') {
+    description = 'old style'
+}
+
+tasks.register('stage', Copy) {
+    from 'src'
+}
+
+def version() {
+    return '1.0'
+}
+
+class Release {
+    String tag
+
+    def bump(int level) {
+        return level + 1
+    }
+
+    static String describe(Release r) {
+        r.tag
+    }
+}
+
+trait Named {
+    String name() { 'x' }
+}

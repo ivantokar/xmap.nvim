@@ -41,5 +41,5 @@ and relative-number prefixes are derived from it.
 
 ## Testing
 
-Headless scripts in `scripts/` (`make test-follow`, `test-placement`, `test-symbols`, and
+Headless scripts in `scripts/` (`make test-follow`, `test-placement`, `test-symbols`, `test-jvm`, and
 `qa_smoke_languages.lua`) exercise the real plugin inside Neovim.

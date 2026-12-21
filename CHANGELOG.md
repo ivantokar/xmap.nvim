@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Add Java support (`class`, `interface`, `enum`, `record`, `@interface`, methods and constructors).
+- Add Kotlin support (`class`, `interface`, `enum class`, `object`, `typealias`, functions and methods).
+- Add Groovy support (classes, traits, methods and script functions).
+- Show Gradle tasks and top-level blocks in `build.gradle` (Groovy) and `build.gradle.kts` (Kotlin DSL).
+- Group `object`/`record` under Classes and `task`/`block` under Functions/Namespaces in `:XmapSymbols`.
+
 ## 0.9.3 - 2026-12-16
 
 - Run all headless tests in CI and make failing test scripts fail the build. The plugin's behavior is unchanged.
