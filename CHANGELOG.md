@@ -4,7 +4,6 @@
 
 - Replace the logo with the new design and link a full demo video, attached to the release.
 - Rewrite every sample file as the same small chess engine, with plain comments instead of `AI HINTS` and with TODO, FIXME and MARK markers.
-
 - Recognize `MARK:` comments as markers in Java, Kotlin and Groovy, matching Swift and TypeScript.
 
 ## 0.10.0 - 2026-12-21
