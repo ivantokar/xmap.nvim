@@ -19,8 +19,12 @@
 An **Xcode-style minimap** for Neovim with full **keyboard navigation** and **Tree-sitter integration**. Navigate your code with a visual overview that respects your colorscheme.
 
 <p align="center">
+<img src="./xmap-demo.gif" alt="xmap.nvim demo" width="100%">
+</p>
+
+<p align="center">
 <video src="./xmap-demo.mp4" poster="./xmap-logo.png" controls muted loop playsinline width="100%">
-  <a href="./xmap-demo.mp4">Watch the demo video (68 s)</a>
+  <a href="./xmap-demo.mp4">Watch the full demo video (68 s)</a>
 </video>
 </p>
 
@@ -235,6 +239,7 @@ require("xmap").setup({
 - `:XmapClose` - Close the minimap
 - `:XmapRefresh` - Force refresh the minimap
 - `:XmapFocus` - Focus the minimap window
+- `:XmapDiagnose` - Print the filetype, provider and Tree-sitter state for the current buffer
 - `:XmapSymbols` - Open a checklist to show/hide symbol types for the current session (`<Space>`/`<CR>` toggle, `a` all, `n` none, `r` reset, `q`/`<Esc>` close). Session-only; your config is not modified. Lua API: `require("xmap").symbols.toggle("methods")`, `.enable(id)`, `.disable(id)`, `.reset()`. Groups: `functions`, `methods`, `classes`, `structs`, `enums`, `interfaces`, `aliases`, `namespaces`, `variables`, `properties`, `macros`, `returns`, `headings`, `blocks`, `comments`, `markers`. Configure startup defaults with the `symbol_filter` option.
 
 ### Default Keymaps
@@ -302,9 +307,23 @@ xmap.nvim uses Tree-sitter to provide structural awareness and highlighting. Thi
 
 ### Supported Languages
 
-Bundled: **Swift**, **TypeScript**, **TypeScriptReact**, **Lua**, **Rust**, **Java**, **Kotlin**, **Groovy**, **Markdown**, **C/C++** (including header aliases `h`/`hpp`).
+| Language | Filetypes | Shown in the minimap |
+| --- | --- | --- |
+| Swift | `swift` | `func`, `init`, `deinit`, `class`, `struct`, `enum`, `protocol`, `extension`, `MARK:` |
+| TypeScript / React | `typescript`, `typescriptreact` | functions, arrow functions, classes, interfaces, types, enums, namespaces, React hooks |
+| Lua | `lua` | functions and methods |
+| Rust | `rust` | `fn`, methods in `impl`/`trait`, `struct`, `enum`, `union`, `trait`, `impl`, `mod`, `type`, `const`, `static`, `macro_rules!` |
+| Java | `java` | `class`, `interface`, `@interface`, `enum`, `record`, methods, constructors |
+| Kotlin | `kotlin` | `class` (data, sealed, enum, `fun interface`), `object`, `companion object`, `typealias`, functions, methods |
+| Groovy | `groovy` | classes, traits, methods, script functions |
+| C / C++ | `c`, `cpp`, `h`, `hpp` | functions, `struct`, `union`, `enum`, `typedef`, `#define`, classes, namespaces |
+| Markdown | `markdown` | headings, code blocks, images, links |
 
-Gradle build scripts are covered through their filetypes: `build.gradle` / `settings.gradle` are `groovy`, and `build.gradle.kts` / `settings.gradle.kts` are `kotlin`. Both show tasks (`tasks.register`, `task name`) and top-level blocks (`plugins {`, `dependencies {`).
+Providers also show line and block comments and `TODO:`, `FIXME:`, `NOTE:`, `BUG:`, `HACK:`, `WARNING:` markers (plus `MARK:` in Swift, TypeScript, Java, Kotlin and Groovy).
+
+### Gradle
+
+Gradle build scripts are covered through their filetypes: `build.gradle` and `settings.gradle` are `groovy`, and `build.gradle.kts` and `settings.gradle.kts` are `kotlin`. Both show tasks (`tasks.register`, `task name`, `val name by tasks.registering`) and top-level blocks (`plugins {`, `dependencies {`, `android {`). Individual dependency lines are not listed.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the pieces fit together. To add another language later, add a provider module at `lua/xmap/lang/<filetype>.lua` and include the filetype in `filetypes` (and `treesitter.languages` if you want Tree-sitter highlighting).
 
@@ -480,6 +499,16 @@ require("xmap").setup({
 - 📈 **Code Complexity**: Visual indicators for complex functions
 - 🖱️ **Mouse Support**: Click to jump (optional)
 - 🔢 **Smart Scaling**: Adaptive density for large files (more/less detail)
+
+## Development
+
+Every language has a sample file at the repository root (`test.swift`, `test.kt`, `build.gradle.kts`, and so on). They all implement the same small chess engine, so the same structure shows up in each language. Open one with the matching target, for example `make test-java` or `make test-gradle`.
+
+Headless checks run in CI and can be run locally:
+
+```sh
+make test-follow test-placement test-symbols test-jvm test-updates test-smoke
+```
 
 ## Contributing
 
