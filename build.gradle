@@ -1,47 +1,97 @@
+// Sample Gradle Groovy script for xmap.nvim (filetype groovy): the build of the chess engine
+// found in test.java. Open it with `nvim -u test_config.lua build.gradle` to see tasks and blocks.
+//
+// NOTE: Top-level blocks are listed so the structure of the script is visible at a glance.
+
 plugins {
     id 'java'
     id 'application'
+    id 'jacoco'
 }
+
+group = 'dev.example.chess'
+version = '1.0.0'
 
 repositories {
     mavenCentral()
 }
 
+// Dependency lines look like method calls but must not be listed as methods.
 dependencies {
-    implementation project(':core')
-    implementation 'org.slf4j:slf4j-api:2.0.0'
-    testImplementation platform("org.junit:junit-bom:5.10.0")
+    implementation 'org.slf4j:slf4j-api:2.0.13'
+    implementation project(':engine-api')
+    runtimeOnly 'ch.qos.logback:logback-classic:1.5.6'
+
+    testImplementation platform('org.junit:junit-bom:5.10.2')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
 }
 
-// TODO: publish to a private repository
-task hello {
-    doLast { println 'hello' }
-}
-
-task('legacy') {
-    description = 'old style'
-}
-
-tasks.register('stage', Copy) {
-    from 'src'
-}
-
-def version() {
-    return '1.0'
-}
-
-class Release {
-    String tag
-
-    def bump(int level) {
-        return level + 1
-    }
-
-    static String describe(Release r) {
-        r.tag
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
     }
 }
 
+application {
+    mainClass = 'chess.Game'
+}
+
+// MARK: - Helpers
+
+// Script-level functions are plain functions.
+def isCi() {
+    return System.getenv('CI') != null
+}
+
+// Inside a class the same shapes are methods.
+class Perft {
+    int depth
+
+    def describe() {
+        return "perft depth ${depth}"
+    }
+
+    static int expected(int depth) {
+        [1, 20, 400, 8902, 197281][depth]
+    }
+}
+
+// Traits are listed with the trait keyword.
 trait Named {
-    String name() { 'x' }
+    String name() { 'chess' }
+}
+
+// MARK: - Tasks
+
+test {
+    useJUnitPlatform()
+    // FIXME: perft tests take minutes at depth 6, run them only on demand
+    finalizedBy jacocoTestReport
+}
+
+// Groovy tasks can be declared with `task name`, `task('name')` or tasks.register.
+task perft {
+    group = 'verification'
+    description = 'Counts positions reachable at a fixed depth to validate move generation.'
+    dependsOn classes
+    doLast {
+        println new Perft(depth: 4).describe()
+    }
+}
+
+task('stageOpenings', type: Copy) {
+    description = 'Copies the opening book next to the compiled classes.'
+    from 'src/main/openings'
+    into "${buildDir}/openings"
+}
+
+tasks.register('bundle', Zip) {
+    archiveFileName = "chess-${version}.zip"
+    from tasks.named('stageOpenings')
+    from jar
+}
+
+// TODO: publish the bundle to the internal artifact repository
+tasks.named('assemble') {
+    dependsOn 'bundle'
 }

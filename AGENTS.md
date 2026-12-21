@@ -12,5 +12,5 @@
 - To add a language, follow the checklist in `lua/xmap/lang/init.lua`.
 - Persistent config is never mutated by session features; keep session state in its own module.
 - Target Neovim 0.9+ and avoid APIs deprecated in 0.10/0.11 (`vim.bo`/`vim.wo`, extmarks, `vim.uv or vim.loop`).
-- Verify with the headless scripts: `make test-follow test-placement test-symbols`, and `scripts/qa_smoke_languages.lua`.
+- Verify with the headless scripts: `make test-follow test-placement test-symbols test-jvm test-updates test-smoke`.
 - Write comments as plain prose that explains why, not labeled templates.
