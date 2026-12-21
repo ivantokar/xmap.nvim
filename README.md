@@ -22,6 +22,10 @@ An **Xcode-style minimap** for Neovim with full **keyboard navigation** and **Tr
 <img src="./xmap-demo.gif" alt="xmap.nvim demo" width="100%">
 </p>
 
+<p align="center">
+<a href="https://github.com/ivantokar/xmap.nvim/releases/download/v0.10.1/xmap-demo.mp4">Watch the full demo video (68 s)</a>
+</p>
+
 ## Features
 
 - **Visual Minimap**: Side-by-side overview of your entire buffer, docked beside the active split and following you between splits
